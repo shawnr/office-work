@@ -13,6 +13,7 @@
 - **The look is distinctive.** Players take it for a futuristic game interface and learn at the end that it is an alien one. No orange, very little teal. Greens and purples are good.
 - **Each promotion adds a system or deepens one.** Table below.
 - **Work continues while the game is closed**, up to 8 hours, with a report on return.
+- **Reviewing by hand always pays.** Each right answer also earns five seconds of what the board makes, so it still matters at SVP.
 - **No firing and no game over.** Mistakes slow things down and get noted.
 - **Never show a body.** Time off requests, HR policies and small talk are slightly wrong, more so at each rank.
 

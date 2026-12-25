@@ -5,13 +5,12 @@ import { TECHS } from "../src/data/projects";
 import { closeDialogs, expect, openView, ring, startAt, test } from "./player";
 import type { Page } from "@playwright/test";
 
-// Presses keys from inside the page, one a frame. Silence takes two whole turns,
+// Presses keys from inside the page. Silence takes two whole turns,
 // which is slow to send from outside. Other tests cover real keys.
 async function turnUntilClear(page: Page) {
-  await ring(page).evaluate(async (dial) => {
+  await ring(page).evaluate((dial) => {
     for (let i = 0; i < 400 && dial.getAttribute("aria-valuetext") !== "Clarity 100 percent"; i++) {
       dial.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }));
-      await new Promise(requestAnimationFrame);
     }
   });
 }
