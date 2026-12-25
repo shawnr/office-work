@@ -21,5 +21,5 @@ A web game in TypeScript. An idle office sim with a twist ending. Read `docs/des
 - Colors: greens and purples. No orange, very little teal.
 - Shapes come from `src/ui/shape.ts`. Nothing is square, and things come in threes and sixes.
 - When a screen changes how it is played, update `e2e/player.ts` in the same pull request. Find things there by role and label. Add new review media to `src/data/broadcasts.ts` so the tests open them.
-- `main` only takes commits that passed the `test` check. It also runs on an iPhone browser, which only GitHub has.
-- Pushing to `main` deploys to GitHub Pages.
+- Merge to `main` only after the `test` check passes on the pull request. It also runs on an iPhone browser, which only GitHub has.
+- Pushing to `main` runs `test` again, and deploys to GitHub Pages only if it passes.

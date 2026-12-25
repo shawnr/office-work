@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Main requires a job with this name to pass. Rename it there too.
+  # A branch rule on main can require this job by name, so keep the name.
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
