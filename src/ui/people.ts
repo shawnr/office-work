@@ -7,10 +7,11 @@ import { SCRIPTS } from "../core/scripts";
 import { DAY, help, TEAM_LIMIT, type Person, type Policies, type Request } from "../core/team";
 import { wordGlyph } from "./glyph";
 import { POLICIES } from "../data/requests";
+import { podArt } from "./pod";
+import { reveal } from "./reveal";
 import { lobePath } from "./shape";
 import { amount } from "./text";
-
-const PETAL = "M0 -4C15 -12 17 -29 0 -37C-17 -29 -15 -12 0 -4Z";
+import { standing } from "./visitor";
 
 type PodView = { root: HTMLButtonElement; mood: SVGPathElement; dots: HTMLElement[]; status: HTMLElement };
 
@@ -27,13 +28,16 @@ export function mountPeople(
   choosePlace: (person: Person) => void,
   say: (text: string) => void,
   onChange: () => void,
+  talk: () => void, // opens the talk with whoever is at the desk
 ) {
   root.innerHTML = `
+    <div class="queue" role="group" aria-label="Waiting for you" hidden></div>
     <div class="request" data-request></div>
     <div class="pods" role="group" aria-label="Your people"></div>
     <div class="details" data-person></div>
     <div class="policies" role="group" aria-label="Policies" hidden></div>`;
   const policies = root.querySelector<HTMLElement>(".policies")!;
+  const queue = root.querySelector<HTMLElement>(".queue")!;
   const card = root.querySelector<HTMLElement>("[data-request]")!;
   const pods = root.querySelector<HTMLElement>(".pods")!;
   const details = root.querySelector<HTMLElement>("[data-person]")!;
@@ -57,8 +61,8 @@ export function mountPeople(
   });
 
   let selected: string | null = null;
-  let shown: Request | undefined | null = null; // null until the first draw
-  let shownWaiting = -1;
+  let shown: Request | "visitor" | undefined | null = null; // null until the first draw
+  let queueKey = "";
   let detailsKey: string | null = null;
 
   function scriptOf(person: Person) {
@@ -66,7 +70,10 @@ export function mountPeople(
     return node && SCRIPTS[node.kind];
   }
 
+  const asking = (person: Person) => game.team!.requests.find((r) => r.from === person.name);
+
   function status(person: Person): string {
+    if (asking(person)) return "Needs you";
     if (person.away > 0) {
       const days = Math.ceil(person.away / DAY);
       return `Away ${days} ${days === 1 ? "day" : "days"}`;
@@ -75,7 +82,7 @@ export function mountPeople(
   }
 
   function answer(option: number) {
-    if (!shown || !game.team!.requests.includes(shown)) return;
+    if (!shown || shown === "visitor" || !game.team!.requests.includes(shown)) return;
     const hadFocus = card.contains(document.activeElement);
     say(game.team!.answer(shown, option));
     onChange();
@@ -83,34 +90,56 @@ export function mountPeople(
     if (hadFocus) (card.querySelector("button") ?? pods.querySelector("button"))?.focus();
   }
 
-  function drawRequest() {
-    const { requests } = game.team!;
-    const request = requests[0];
-    if (request === shown && requests.length === shownWaiting) return;
-    const same = request === shown;
-    shown = request;
-    shownWaiting = requests.length;
-    if (!same) {
-      card.replaceChildren();
-      if (!request) {
-        card.innerHTML = `<p class="calm">Nobody needs you right now.</p>`;
-        return;
-      }
-      const { title, text, options } = game.team!.describe(request);
-      card.innerHTML = `
-        <p class="from">${wordGlyph(request.from)}<strong></strong><span></span><em></em></p>
-        <h2></h2>
-        <div class="answers">${options.map((_, i) => `<button type="button"><kbd>${i + 1}</kbd><span></span></button>`).join("")}</div>`;
-      card.querySelector(".from strong")!.textContent = request.from;
-      card.querySelector(".from span")!.textContent = title;
-      card.querySelector("h2")!.textContent = text;
-      card.querySelectorAll("button").forEach((button, i) => {
-        button.querySelector("span")!.textContent = options[i];
-        button.addEventListener("click", () => answer(i));
-      });
+  // Puts one of the people who are waiting on the card.
+  function see(who: Request | "visitor") {
+    if (who === shown) return;
+    shown = who;
+    drawCard();
+  }
+
+  function drawCard() {
+    card.replaceChildren();
+    if (!shown) {
+      card.innerHTML = `<p class="calm">Nobody needs you right now.</p>`;
+      return;
     }
-    const more = card.querySelector(".from em");
-    if (more) more.textContent = requests.length > 1 ? `${requests.length - 1} more waiting` : "";
+    const visitor = game.visitor;
+    if (shown === "visitor" && !visitor) return;
+    const { from, title, text, options } = shown === "visitor"
+      ? { from: visitor!.talk.who, title: "At your desk", text: standing(visitor!), options: [`Talk to ${visitor!.talk.who}`] }
+      : { from: shown.from, ...game.team!.describe(shown) };
+    card.innerHTML = `
+      <p class="from">${wordGlyph(from)}<strong></strong><span></span></p>
+      <h2></h2>
+      <div class="answers">${options.map((_, i) => `<button type="button">${options.length > 1 ? `<kbd>${i + 1}</kbd>` : ""}<span></span></button>`).join("")}</div>`;
+    card.querySelector(".from strong")!.textContent = from;
+    card.querySelector(".from span")!.textContent = title;
+    reveal(card.querySelector("h2")!, text);
+    card.querySelectorAll("button").forEach((button, i) => {
+      button.querySelector("span")!.textContent = options[i];
+      button.classList.toggle("main", shown === "visitor");
+      button.addEventListener("click", () => (shown === "visitor" ? talk() : answer(i)));
+    });
+  }
+
+  function drawRequest() {
+    const { visitor } = game;
+    const everyone: (Request | "visitor")[] = [...game.team!.requests, ...(visitor ? ["visitor" as const] : [])];
+    if (shown === null || (shown ? !everyone.includes(shown) : everyone.length > 0)) {
+      shown = everyone[0];
+      drawCard();
+    }
+    // With one person waiting, the card already shows them.
+    const names = everyone.map((r) => (r === "visitor" ? visitor!.talk.who : r.from));
+    const key = [...names, shown ? everyone.indexOf(shown) : -1].join();
+    if (key === queueKey) return;
+    queueKey = key;
+    const focused = [...queue.children].indexOf(document.activeElement!);
+    queue.hidden = everyone.length < 2;
+    queue.innerHTML = names.map((name, i) =>
+      `<button type="button" aria-pressed="${everyone[i] === shown}">${wordGlyph(name)}<span>${name}</span></button>`).join("");
+    queue.querySelectorAll("button").forEach((button, i) => button.addEventListener("click", () => see(everyone[i])));
+    if (focused >= 0) queue.querySelectorAll("button")[focused]?.focus({ preventScroll: true });
   }
 
   function makePod(person: Person): PodView {
@@ -118,15 +147,15 @@ export function mountPeople(
     pod.type = "button";
     pod.className = "pod";
     pod.innerHTML = `
-      <svg viewBox="-42 -42 84 84" aria-hidden="true">
-        <path class="outline" d="${lobePath(36)}"/>
-        <path class="mood" pathLength="1" d="${lobePath(36)}"/>
-        ${[0, 120, 240].map((turn) => `<g transform="rotate(${turn})"><path class="petal" d="${PETAL}"/></g>`).join("")}
-      </svg>
+      ${podArt(`<path class="mood" pathLength="1" d="${lobePath(36)}"/>`)}
       ${wordGlyph(person.name)}
       <strong>${person.name}</strong><small></small>
       <span class="dots" aria-hidden="true">${"<i></i>".repeat(6)}</span>`;
-    pod.addEventListener("click", () => (selected = selected === person.name ? null : person.name));
+    pod.addEventListener("click", () => {
+      selected = selected === person.name ? null : person.name;
+      const request = asking(person);
+      if (request) see(request);
+    });
     pods.insertBefore(pod, hire);
     return {
       root: pod,
@@ -145,7 +174,7 @@ export function mountPeople(
       if (view.status.textContent !== text) view.status.textContent = text;
       view.root.classList.toggle("away", person.away > 0);
       view.root.classList.toggle("idle", person.away === 0 && person.at === null);
-      view.root.classList.toggle("asking", team.requests[0]?.from === person.name);
+      view.root.classList.toggle("asking", !!asking(person));
       view.root.setAttribute("aria-pressed", String(selected === person.name));
       view.root.setAttribute("aria-label", `${person.name}, ${text}, level ${person.skill}, ${moodWord(person.mood)}`);
       view.mood.style.strokeDashoffset = String(1 - person.mood);
@@ -210,7 +239,7 @@ export function mountPeople(
       const { name, answers } = POLICY_WORDS[kind];
       const at = team.policies[kind];
       return `<button type="button" data-policy="${kind}" aria-disabled="${at === null && game.credits < POLICY_COST[kind]}">
-        <strong>${name}</strong><small>${at === null ? `Write for ${amount(POLICY_COST[kind])}` : answers[at]}</small></button>`;
+        <strong>${name}</strong><small>${at === null ? `Costs ${amount(POLICY_COST[kind])}` : answers[at]}</small></button>`;
     }).join("");
     policies.querySelectorAll<HTMLButtonElement>("button").forEach((button) => button.addEventListener("click", () => {
       const kind = button.dataset.policy as keyof Policies;

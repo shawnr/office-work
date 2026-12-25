@@ -8,7 +8,8 @@ import { fly } from "./fly";
 import { numberGlyphs } from "./glyph";
 import "./media.css";
 import { drawCode, drawMarks, drawRecord, drawSent, drawVoice, markAt, type Frame } from "./media";
-import { fitCanvas, lobe, traceLobe } from "./shape";
+import { fitCanvas, lobe, lobePath, traceLobe } from "./shape";
+import { reveal } from "./reveal";
 import { Sound } from "./sound";
 
 const TICKS = 36;
@@ -34,7 +35,7 @@ export function mountReview(
     <div class="answers">
       ${[0, 1, 2].map((i) => `<button type="button" data-option="${i}"><kbd>${i + 1}</kbd><i data-art aria-hidden="true"></i><span></span></button>`).join("")}
     </div>
-    <button type="button" class="quiet" data-sound aria-pressed="true">Sound on</button>`;
+    <button type="button" class="quiet" data-sound aria-pressed="true"><svg viewBox="-12 -12 24 24" aria-hidden="true"><path d="${lobePath(3)}"/><path class="waves" d="M3 -7A8 8 0 0 1 3 7M7 -10A12.5 12.5 0 0 1 7 10"/></svg><span>Sound on</span></button>`;
 
   const find = <T extends HTMLElement>(selector: string) => root.querySelector<T>(selector)!;
   const ring = find(".ring");
@@ -88,18 +89,18 @@ export function mountReview(
     }
   }
 
-  function refresh() {
+  function refresh(turning = false) {
     const clarity = review.clarity(dial);
     ring.setAttribute("aria-valuenow", String(Math.round(dial)));
     ring.setAttribute("aria-valuetext", `Clarity ${Math.floor(clarity * 100)} percent`);
     ring.classList.toggle("clear", clarity === 1);
     transcript.style.opacity = String(clarity ** 2);
-    sound.mix(clarity);
+    sound.mix(clarity, turning);
   }
 
   function showItem() {
     const b = current();
-    ask.textContent = review.current.ask;
+    reveal(ask, review.current.ask);
     const { options, pictures: choices } = review.current;
     const counts = options.every((option) => /^\d+$/.test(option));
     answers.classList.toggle("pictures", !!choices);
@@ -125,7 +126,6 @@ export function mountReview(
   }
 
   function answer(option: number) {
-    sound.wake();
     const { id } = current();
     const result = review.answer(dial, option);
     if (result === "unclear") {
@@ -134,6 +134,7 @@ export function mountReview(
     }
     say(result === "right" ? "Filed. Thank you." : "That was not the expected answer. It has been noted.");
     fly(canvas, result === "right");
+    sound.chime(result === "right" ? [523, 698] : [233, 196]);
     onAnswer(result === "right", id);
     showItem();
   }
@@ -141,7 +142,7 @@ export function mountReview(
   function turn(degrees: number) {
     if (degrees !== 0) turned = true;
     dial = (((dial + degrees) % 360) + 360) % 360;
-    refresh();
+    refresh(true);
   }
 
   // Dragging turns the ring by the angle the pointer travels around the centre.
@@ -152,7 +153,6 @@ export function mountReview(
     return Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2) / RAD;
   };
   ring.addEventListener("pointerdown", (event) => {
-    sound.wake();
     ring.setPointerCapture(event.pointerId);
     lastAngle = angleOf(event);
     travelled = 0;
@@ -180,7 +180,6 @@ export function mountReview(
     const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
     if (!way) return;
     event.preventDefault();
-    sound.wake();
     turn(way * KEY_DEGREES);
   });
 
@@ -191,11 +190,10 @@ export function mountReview(
     if (["1", "2", "3"].includes(event.key)) answer(Number(event.key) - 1);
   });
   soundButton.addEventListener("click", () => {
-    sound.wake();
-    sound.on = !sound.on;
-    soundButton.textContent = sound.on ? "Sound on" : "Sound off";
-    soundButton.setAttribute("aria-pressed", String(sound.on));
-    refresh();
+    const on = soundButton.getAttribute("aria-pressed") !== "true";
+    sound.turnOn(on);
+    soundButton.setAttribute("aria-pressed", String(on));
+    soundButton.querySelector("span")!.textContent = on ? "Sound on" : "Sound off";
   });
 
   const noise = document.createElement("canvas");
@@ -253,6 +251,7 @@ export function mountReview(
   function draw() {
     if (shownAsset !== review.asset) showItem();
     const size = canvas.clientWidth;
+    sound.hear(size > 0);
     if (size === 0) return;
     const pen = fitCanvas(canvas);
     const styles = getComputedStyle(ring);

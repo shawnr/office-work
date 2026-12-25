@@ -24,7 +24,7 @@ export function mountResearch(root: HTMLElement, game: Game, say: (text: string)
         <svg viewBox="-42 -42 84 84" aria-hidden="true"><path class="outline" d="${lobePath(36)}"/>${DRAWINGS[tech.id]}</svg>
         <strong>${tech.name}</strong><small></small>
       </button>`).join("")}</div>
-    <div class="details"><p></p><button type="button"></button></div>`;
+    <div class="details"><p></p><button type="button" class="main"></button></div>`;
   const buttons = [...root.querySelectorAll<HTMLButtonElement>(".tech")];
   const words = root.querySelector<HTMLElement>(".details p")!;
   const acquire = root.querySelector<HTMLButtonElement>(".details button")!;

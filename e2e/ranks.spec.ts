@@ -27,7 +27,7 @@ test("a Sr. Manager writes a policy", async ({ page }) => {
   await startAt(page, SR_MANAGER);
   await openView(page, "People");
   const policy = page.getByRole("group", { name: "Policies" }).getByRole("button", { name: /Time off/ });
-  await expect(policy).toContainText("Write for");
+  await expect(policy).toContainText("Costs");
   await policy.click();
   await expect(policy).toContainText("Always");
   await policy.click();
@@ -181,4 +181,29 @@ test("every view works with the phone on its side", async ({ page }) => {
       document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight,
     ]), view).toEqual([true, true]);
   }
+});
+
+test("everyone who is waiting can be found on the People page", async ({ page }) => {
+  await page.clock.install();
+  await startAt(page, MANAGER);
+  await closeDialogs(page);
+  for (let i = 0; i < 30; i++) await page.clock.fastForward(4000);
+  await page.clock.runFor(2000);
+  await openView(page, "People");
+  await page.clock.runFor(2000);
+  const people = page.getByRole("region", { name: "People" });
+  const queue = people.getByRole("group", { name: "Waiting for you" }).getByRole("button");
+  const badge = page.getByRole("navigation").getByRole("button", { name: "People" }).locator("[data-badge]");
+  await expect(badge).toHaveText(String(await queue.count()));
+
+  // A press on a pod brings up what that person wants.
+  const pods = people.locator(".pod.asking");
+  await pods.last().click();
+  const name = await pods.last().locator("strong").innerText();
+  await expect(people.locator(".from strong")).toHaveText(name);
+
+  // The visitor is here too.
+  await queue.filter({ hasText: "Dorrit" }).click();
+  await people.getByRole("button", { name: "Talk to Dorrit" }).click();
+  await expect(page.getByRole("dialog")).toContainText("I sit behind you");
 });
