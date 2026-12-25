@@ -73,7 +73,7 @@ export function mountBoard(
   let selected: number | null = null;
   let whip: Whip | null = null;
   let picking: ((node: Node | null) => void) | null = null; // choosing a seat for someone
-  let detailsKey = "";
+  let detailsKey: string | null = null;
 
   // The middle of the view, in board pixels.
   const camera = { x: BOARD_SIZE / 2, y: BOARD_SIZE / 2, zoom: 0 }; // zoom 0 means not placed yet
