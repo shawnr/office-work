@@ -1,9 +1,10 @@
 // The player's people and what they ask for. We never show a person. Each one
 // is a closed pod with their mark on it, and the pod opens when they are away.
 
-import type { Game } from "../core/game";
+import { SR_MANAGER } from "../core/career";
+import { POLICY_COST, type Game } from "../core/game";
 import { SCRIPTS } from "../core/scripts";
-import { DAY, help, TEAM_LIMIT, type Person, type Request } from "../core/team";
+import { DAY, help, TEAM_LIMIT, type Person, type Policies, type Request } from "../core/team";
 import { wordGlyph } from "./glyph";
 import { lobePath } from "./shape";
 import { amount } from "./text";
@@ -29,7 +30,9 @@ export function mountPeople(
   root.innerHTML = `
     <div class="request" data-request></div>
     <div class="pods" role="group" aria-label="Your people"></div>
-    <div class="details" data-person></div>`;
+    <div class="details" data-person></div>
+    <div class="policies" role="group" aria-label="Policies" hidden></div>`;
+  const policies = root.querySelector<HTMLElement>(".policies")!;
   const card = root.querySelector<HTMLElement>("[data-request]")!;
   const pods = root.querySelector<HTMLElement>(".pods")!;
   const details = root.querySelector<HTMLElement>("[data-person]")!;
@@ -161,7 +164,9 @@ export function mountPeople(
     const samePerson = detailsKey?.split(",")[0] === person?.name;
     detailsKey = key;
     if (!person) {
-      details.innerHTML = `<p>Choose someone to give them a seat. The line around each pod is their mood, and the dots are their level.</p>`;
+      details.innerHTML = game.rank >= SR_MANAGER
+        ? ""
+        : "<p>Choose someone to give them a seat. The line around each pod is their mood, and the dots are their level.</p>";
       return;
     }
     if (!samePerson || !details.querySelector("[data-seat]")) {
@@ -182,6 +187,41 @@ export function mountPeople(
     details.querySelector<HTMLElement>("[data-stand]")!.hidden = !node;
   }
 
+  // A policy always gives the first, second or third answer. The words for the
+  // answers differ from request to request, so the button shows which one.
+  const POLICY_WORDS: Record<keyof Policies, { name: string; answers: [string, string, string] }> = {
+    time: { name: "Time off", answers: ["Always", "Half of it", "Never"] },
+    problem: { name: "Problems", answers: ["First thing", "Second thing", "Third thing"] },
+    rating: { name: "Ratings", answers: ["All are above average", "All are average", "All are below average"] },
+  };
+  let policyKey = "";
+  function drawPolicies() {
+    const team = game.team!;
+    root.classList.toggle("handled", Object.values(team.policies).every((answer) => answer !== null));
+    const kinds = Object.keys(POLICY_WORDS) as (keyof Policies)[];
+    const able = game.rank >= SR_MANAGER;
+    const key = able ? kinds.map((k) => [team.policies[k], team.policies[k] === null && game.credits >= POLICY_COST[k]].join()).join() + (selected !== null) : "";
+    if (key === policyKey) return;
+    policyKey = key;
+    policies.hidden = !able || selected !== null; // one person at a time needs the room
+    const focused = [...policies.querySelectorAll("button")].indexOf(document.activeElement as HTMLButtonElement);
+    policies.innerHTML = kinds.map((kind) => {
+      const { name, answers } = POLICY_WORDS[kind];
+      const at = team.policies[kind];
+      return `<button type="button" data-policy="${kind}" aria-disabled="${at === null && game.credits < POLICY_COST[kind]}">
+        <strong>${name}</strong><small>${at === null ? `Write for ${amount(POLICY_COST[kind])}` : answers[at]}</small></button>`;
+    }).join("");
+    policies.querySelectorAll<HTMLButtonElement>("button").forEach((button) => button.addEventListener("click", () => {
+      const kind = button.dataset.policy as keyof Policies;
+      const { name, answers } = POLICY_WORDS[kind];
+      const next = team.policies[kind] === null ? 0 : (team.policies[kind]! + 1) % 3;
+      if (!game.setPolicy(kind, next)) return say(`This policy costs ${amount(POLICY_COST[kind])} credits to write.`);
+      say(`${name}: ${answers[next].toLowerCase()}. It has been read aloud to everyone.`);
+      onChange();
+    }));
+    if (focused >= 0) policies.querySelectorAll("button")[focused]?.focus({ preventScroll: true });
+  }
+
   addEventListener("keydown", (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
     if (document.querySelector("dialog[open]") || root.offsetParent === null) return;
@@ -194,6 +234,7 @@ export function mountPeople(
       drawRequest();
       drawPods();
       drawDetails();
+      drawPolicies();
     },
   };
 }

@@ -31,11 +31,40 @@ export const RANKS: Rank[] = [
     title: "Manager", merit: 6000, unlocks: [],
     note: "Three people have arrived. Seat each one with a Script. They will want things.",
   },
+  {
+    title: "Sr. Manager", merit: 18_000, unlocks: [],
+    note: "You may now write policies. A policy gives the same answer every time, so that you do not have to be there.",
+  },
+  {
+    title: "Director", merit: 45_000, unlocks: [],
+    note: "There are projects. There have always been projects. Please decide which one matters.",
+  },
+  {
+    title: "Sr. Director", merit: 100_000, unlocks: [],
+    note: "You may hire a planner, who will decide which one matters. You will decide how.",
+  },
+  {
+    title: "VP", merit: 180_000, unlocks: [],
+    note: "Somebody has been buying the items. There are three of them. Please look after them.",
+  },
+  {
+    title: "SVP", merit: 320_000, unlocks: [],
+    note: "You may see the room at the back now. Everything in it is new, and most of it is on.",
+  },
+  {
+    title: "CTO", merit: 1_000_000_000, unlocks: [],
+    note: "This is the last promotion. There is something about the items that nobody has told you.",
+  },
 ];
 
-// Director through CTO join RANKS when their work exists.
-
-export const MANAGER = RANKS.findIndex((rank) => rank.title === "Manager");
+const rankOf = (title: string) => RANKS.findIndex((rank) => rank.title === title);
+export const MANAGER = rankOf("Manager");
+export const SR_MANAGER = rankOf("Sr. Manager");
+export const DIRECTOR = rankOf("Director");
+export const SR_DIRECTOR = rankOf("Sr. Director");
+export const VP = rankOf("VP");
+export const SVP = rankOf("SVP");
+export const CTO = rankOf("CTO");
 
 export function rankFor(merit: number): number {
   return RANKS.findLastIndex((rank) => merit >= rank.merit);

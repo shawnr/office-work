@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { RANKS } from "../core/career";
 import { SCRIPTS } from "../core/scripts";
 import { broadcasts } from "./broadcasts";
+import { BUYERS, PERK_WORDS, PROJECTS, RULES, TECHS } from "./projects";
 import { NAMES, PRAISE, PROBLEMS, TIME_OFF, TIME_RESULTS, UNFAIR } from "./requests";
 import { SPOILERS } from "./spoilers";
 
@@ -27,6 +28,8 @@ it("does not give away the twist", () => {
     ...broadcasts.flatMap((b) => b.questions.flatMap((q) => [q.ask, ...q.options])),
     ...RANKS.flatMap((r) => [r.title, r.note]),
     ...Object.values(SCRIPTS).flatMap((s) => [s.name, s.does]),
+    ...PROJECTS.flatMap((p) => [p.name, p.result]), ...Object.values(PERK_WORDS), ...RULES,
+    ...BUYERS.flatMap((b) => [b.name, b.wants]), ...TECHS.flatMap((t) => [t.name, t.does]),
     ...NAMES, ...TIME_OFF, ...TIME_RESULTS, PRAISE, UNFAIR,
     ...PROBLEMS.flatMap((p) => [p.text, ...p.choices.flatMap((c) => [c.text, c.result])]),
   ];
