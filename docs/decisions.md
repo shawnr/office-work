@@ -13,6 +13,7 @@
 - **The look is distinctive.** Players take it for a futuristic game interface and learn at the end that it is an alien one. No orange, very little teal. Greens and purples are good.
 - **Each promotion adds a system or deepens one.** Table below.
 - **Work continues while the game is closed**, up to 8 hours, with a report on return.
+- **Reviewing by hand always pays.** Each right answer also earns five seconds of what the board makes, so it still matters at SVP.
 - **No firing and no game over.** Mistakes slow things down and get noted.
 - **Never show a body.** Time off requests, HR policies and small talk are slightly wrong, more so at each rank.
 
@@ -63,6 +64,10 @@ Claude's calls on December 25, 2026, and Shawn can change any of them.
 3. **Sr. Director** hires a planner, who sorts projects by one of three rules.
 4. **VP** picks one of three buyers. Their prices drift, and a buyer who is sold to for long pays less.
 5. **SVP** buys six technologies. The last one, "A way to go there", needs the other five and leads to CTO.
+
+## Colleagues
+
+Dorrit, Halm and Bevin stop by the desk from Associate up. They are in `src/data/talk.ts`, in order, about one every two minutes while a rank has any left. They wait at the bottom of the screen, never leave, and remember some answers. Talking to them pays nothing.
 
 ## The review items
 

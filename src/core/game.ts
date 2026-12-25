@@ -98,8 +98,10 @@ export class Game {
     }
   }
 
+  // Also pays a few seconds of what the board earns, so that reviewing by hand
+  // stays worth doing at every rank.
   manualPay(): number {
-    return this.rank + 1;
+    return this.rank + 1 + Math.floor(this.board.rate().credits * 5);
   }
 
   reviewed(right: boolean, id: string) {

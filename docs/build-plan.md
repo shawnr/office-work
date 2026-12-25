@@ -11,6 +11,6 @@
 
 ## Pacing so far
 
-A simulated player who always makes the best purchase reaches Manager in about 40 minutes, Director in 1.5 hours, VP in 2.6, SVP in 3.4 and the ending in about 5. One who looks in once a minute and ignores requests takes about 7. No person has timed it yet.
+A simulated player who always makes the best purchase reaches Manager in about 30 minutes, Director in 1.3 hours, VP in 2.2, SVP in 2.8 and the ending in about 4. One who looks in once a minute and ignores requests takes about 7. No person has timed it yet.
 
 In an hour as Manager on a four-lane board, a simulated player who answers with care earns about 26% more than one who never seats anyone. One who seats people but ignores every request earns about 7% more.

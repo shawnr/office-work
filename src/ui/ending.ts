@@ -4,6 +4,7 @@ import "@fontsource-variable/museomoderno";
 import "@fontsource/kodchasan/500.css";
 import "@fontsource/kodchasan/700.css";
 import "../style.css";
+import { CTO } from "../core/career";
 import { heard, Story, voyage, VOYAGE_KINDS, type Voyage } from "../core/ending";
 import { Game } from "../core/game";
 import type { Saved } from "../core/game";
@@ -13,6 +14,7 @@ import { broadcasts } from "../data/broadcasts";
 import { mountBoard } from "./board";
 import { drawField } from "./field";
 import { numberGlyphs, sign, wordGlyph } from "./glyph";
+import { setSky } from "./mood";
 import { mountReview } from "./review";
 import { amount } from "./text";
 
@@ -121,6 +123,7 @@ export async function play(saved?: Saved): Promise<number> {
   Object.assign(words, { a: names[0], b: names[1], c: names[2] });
   credits = Math.floor(saved?.credits || 52917);
   requestAnimationFrame(frame);
+  setSky(CTO);
   count(credits, "credits");
   progress = 0;
   await panel(`

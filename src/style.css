@@ -172,9 +172,10 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 .pod .dots { display: flex; gap: 3px; margin-top: 3px; }
 .pod .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink); }
 .pod .dots i.on { background: var(--ink); }
+.hire:nth-child(3n + 1) { grid-column: 2; }
 .hire .outline { stroke-dasharray: 3 6; fill: transparent; }
 .managed nav { display: flex; }
-#projects, #market, #research { display: none; align-content: center; justify-items: center; gap: 14px; }
+#projects, #market, #research { display: none; align-content: safe center; justify-items: center; gap: 14px; max-height: 100%; padding: 6px; overflow: hidden auto; scrollbar-width: none; }
 [data-view="people"] #people, [data-view="projects"] #projects, [data-view="market"] #market, [data-view="research"] #research { display: grid; }
 [data-view="people"] #review, [data-view="projects"] #review, [data-view="market"] #review, [data-view="research"] #review { display: none; }
 .lead { margin: 0; text-align: center; max-width: 46ch; text-wrap: balance; }
@@ -277,8 +278,8 @@ nav [data-badge] { position: absolute; top: -8px; right: -4px; min-width: 24px; 
   nav button { flex-direction: column; gap: 0; padding: 5px 2px 4px; min-height: 54px; font-size: 14px; line-height: 1.2; }
   .scripted nav:has([data-view="projects"]:not([hidden])) { gap: 9px; padding: 6px 12px 12px; }
   .scripted nav:has([data-view="projects"]:not([hidden])) button { font-size: 11.5px; padding-inline: 0; border-radius: 22px 16px 22px 16px / 20px 24px 18px 24px; }
-  .scripted nav:has([data-view="research"]:not([hidden])) { gap: 8px; padding-inline: 9px; }
-  .scripted nav:has([data-view="research"]:not([hidden])) button { font-size: 11px; }
+  .scripted nav:has([data-view="research"]:not([hidden])) { gap: 7px; padding-inline: 8px; }
+  .scripted nav:has([data-view="research"]:not([hidden])) button { font-size: 10.5px; }
   .scripted:not([data-view="scripts"]) #scripts, .scripted[data-view="scripts"] #review { display: none; }
 
   /* The board runs edge to edge. */
@@ -290,7 +291,8 @@ nav [data-badge] { position: absolute; top: -8px; right: -4px; min-width: 24px; 
   .details button { flex: 1; padding: 6px 10px; min-height: 46px; }
   .details p { flex-basis: 100%; }
 
-  #people { gap: 6px; max-height: none; overflow: visible; padding: 0; }
+  #people { gap: 6px; }
+  #people, #projects, #market, #research { max-height: none; overflow: visible; padding: 0; }
   .pod { padding: 3px 4px 5px; }
   .request { min-height: 172px; gap: 10px; }
   .request h2 { font-size: 19px; }
@@ -321,7 +323,7 @@ body.unveiled {
   background-attachment: fixed;
 }
 .unveiled button:active { color: var(--shell); }
-.ending main, .ending.scripted main { grid-template-columns: minmax(0, 1fr); }
+.ending main, .ending.scripted main { grid-template: auto / minmax(0, 1fr); align-items: safe center; overflow: hidden auto; }
 .ending .transcript { min-height: 4.2em; max-width: 56ch; font-size: 17px; color: var(--ink); }
 .ending #review h2 { min-height: 1.2em; }
 .ending .ring { width: min(100%, 44dvh, 440px); }
