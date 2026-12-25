@@ -246,6 +246,14 @@ export function mountReview(
     }
     pen.restore();
 
+    if (ring.matches(":focus-visible")) {
+      pen.beginPath();
+      traceLobe(pen, centre, centre, radius * 1.24, 0.07, -Math.PI / 2);
+      pen.strokeStyle = styles.getPropertyValue("--leaf");
+      pen.lineWidth = 3;
+      pen.stroke();
+    }
+
     // The tuning ring turns with the dial. One tick in six is long.
     pen.lineCap = "round";
     for (let i = 0; i < TICKS; i++) {

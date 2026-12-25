@@ -11,6 +11,8 @@ export type Item = {
   accuracy: number; // chance that its label is right, 0 until labelled
   size: number; // multiplies the time every later Script takes
   value: number; // multiplies the pay
+  folded: boolean;
+  enlarged: boolean;
 };
 
 export type Script = {
@@ -66,15 +68,26 @@ export const SCRIPTS: Record<Kind, Script> = {
   },
   fold: {
     name: "Fold",
-    does: "Makes an item small, so every later Script takes half as long. Loses some clarity.",
+    does: "Makes an item small, so every later Script takes half as long. Loses some clarity. Works once per item.",
     seconds: 0.5, cost: 80, outputs: 1,
-    apply: (item) => { item.size *= 0.5; item.clarity *= 0.8; },
+    apply: (item) => {
+      if (item.folded) return;
+      item.folded = true;
+      item.size *= 0.5;
+      item.clarity *= 0.8;
+    },
   },
   enlarge: {
     name: "Enlarge",
-    does: "Makes an item worth twice as much. Loses clarity, and slows every later Script by half.",
+    does: "Makes an item worth twice as much. Loses clarity, and every later Script takes half again as long. Works once per item.",
     seconds: 1, cost: 250, outputs: 1,
-    apply: (item) => { item.value *= 2; item.size *= 1.5; item.clarity *= 0.6; },
+    apply: (item) => {
+      if (item.enlarged) return;
+      item.enlarged = true;
+      item.value *= 2;
+      item.size *= 1.5;
+      item.clarity *= 0.6;
+    },
   },
 };
 

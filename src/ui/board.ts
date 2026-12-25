@@ -69,7 +69,9 @@ export function mountBoard(
       ? whip.tip
       : node.outs[output] !== null && place(game.board.get(node.outs[output]!)!);
     if (target) angle = Math.atan2(target.y - at.y, target.x - at.x);
-    return { x: at.x + Math.cos(angle) * BUD_DISTANCE, y: at.y + Math.sin(angle) * BUD_DISTANCE };
+    // Straight up or down, a bud sits further out to clear the name and the queue.
+    const distance = BUD_DISTANCE + 24 * Math.sin(angle) ** 4;
+    return { x: at.x + Math.cos(angle) * distance, y: at.y + Math.sin(angle) * distance };
   }
 
   function finishLink(to: Node | undefined) {
@@ -298,7 +300,7 @@ export function mountBoard(
         details.innerHTML = `
           <p><strong>${script.name}</strong> Level ${node.level} of ${MAX_LEVEL}. ${script.does}</p>
           <button type="button" data-upgrade></button>
-          <button type="button" data-remove>Remove, get ${amount(game.refund(node))} back</button>`;
+          <button type="button" data-remove>Remove for ${amount(game.refund(node))}</button>`;
         const upgrade = details.querySelector<HTMLButtonElement>("[data-upgrade]")!;
         upgrade.textContent = node.level < MAX_LEVEL
           ? `Speed up for ${amount(game.upgradePrice(node))}`

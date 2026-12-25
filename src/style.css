@@ -5,6 +5,7 @@
   --signal: #8a14c9;
   --leaf: #3d7a12;
   --ring: rgb(37 11 69 / 0.16);
+  --ring-done: rgb(138 20 201 / 0.5);
   font: 500 16px/1.4 "Kodchasan", sans-serif;
   color: var(--ink);
 }
@@ -35,7 +36,7 @@ h1, h2 { font-family: "MuseoModerno Variable", sans-serif; font-weight: 500; lin
 .credits strong { font: 500 28px/1.1 "MuseoModerno Variable", sans-serif; font-variant-numeric: tabular-nums; }
 .numerals { grid-column: 1 / -1; display: flex; gap: 4px; font-size: 20px; color: var(--soft); }
 
-main { display: grid; grid-template-columns: 1fr; align-items: center; padding: 8px 28px; gap: 24px; min-height: 0; }
+main { display: grid; min-width: 0; grid-template-columns: 1fr; align-items: center; padding: 8px 28px; gap: 24px; min-height: 0; }
 .scripted main { grid-template-columns: minmax(340px, 5fr) 7fr; }
 #scripts { display: none; }
 .scripted #scripts { display: grid; }
@@ -43,6 +44,7 @@ main { display: grid; grid-template-columns: 1fr; align-items: center; padding: 
 #review { display: grid; justify-items: center; gap: 10px; text-align: center; }
 #review h2 { font-size: 24px; max-width: 22ch; min-height: 2.3em; display: grid; place-items: center; }
 .ring { width: min(100%, 52dvh, 480px); aspect-ratio: 1; touch-action: none; cursor: grab; border-radius: 50%; }
+.ring:focus-visible { outline: none; }
 .ring:active { cursor: grabbing; }
 .ring canvas { width: 100%; height: 100%; display: block; }
 .transcript { margin: 0; max-width: 44ch; min-height: 1.4em; color: var(--soft); }
@@ -111,7 +113,11 @@ dialog h2 { font-size: 30px; margin-top: 12px; }
   .ring { width: min(100%, 44dvh); }
   .rank { font-size: 32px; }
   .rank h1, .credits strong { font-size: 22px; }
-  .scripted nav { display: flex; }
+  .scripted nav { display: flex; position: sticky; bottom: 0; z-index: 3; order: 1; }
+  .details button { flex: 1; padding: 6px 12px; min-height: 44px; }
+  .details p { flex-basis: 100%; }
+  .shop button { padding: 4px 12px 4px 8px; min-height: 44px; }
+  #scripts { grid-template-rows: minmax(330px, 1fr) auto auto; }
   .scripted[data-view="review"] #scripts, .scripted[data-view="scripts"] #review { display: none; }
   .answers { gap: 8px; }
   .answers button { min-width: 0; padding: 8px 14px; }

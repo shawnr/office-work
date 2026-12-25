@@ -23,7 +23,7 @@ export function drawField(
     const done = i < filled;
     pen.beginPath();
     traceLobe(pen, centre.x, centre.y, radius, 0.05 + i * 0.0035, -Math.PI / 2 + i * 0.045);
-    pen.strokeStyle = styles.getPropertyValue(done ? "--signal" : "--ring");
+    pen.strokeStyle = styles.getPropertyValue(done ? "--ring-done" : "--ring");
     pen.lineWidth = done ? 2.5 : 1.25;
     pen.stroke();
     radius += 7 + i * 1.1;

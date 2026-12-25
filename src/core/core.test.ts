@@ -74,6 +74,15 @@ describe("pipeline", () => {
     expect(folded.credits / folded.filed).toBeLessThan(plain.credits / plain.filed);
   });
 
+  it("does not let Enlarge or Fold stack", () => {
+    const once = chain("intake", "enlarge", "steady", "label", "file").rate;
+    const twice = chain("intake", "enlarge", "enlarge", "steady", "label", "file").rate;
+    expect(twice.credits).toBeCloseTo(once.credits, 1);
+    const fold = chain("intake", "fold", "steady", "label", "file").rate;
+    const folds = chain("intake", "fold", "fold", "steady", "label", "file").rate;
+    expect(folds.credits).toBeCloseTo(fold.credits, 1);
+  });
+
   it("refuses loops and links into Intake", () => {
     const { board, nodes } = chain("intake", "steady", "label");
     expect(board.link(nodes[2].id, 0, nodes[1].id)).toBe("loop");

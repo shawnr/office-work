@@ -28,7 +28,7 @@ export const RANKS: Rank[] = [
     note: "There is no team yet. There is a new Script.",
   },
   {
-    title: "Manager", merit: 8000, unlocks: [],
+    title: "Manager", merit: 6000, unlocks: [],
     note: "Your people are on their way. Please keep filing until they arrive.",
   },
 ];

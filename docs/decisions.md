@@ -1,49 +1,28 @@
-# Decisions before we build
+# Decisions
 
-The recommendation is what gets built if nobody picks something else. **Contains the ending.**
+**Contains the ending.** Shawn made these calls on December 24, 2026.
 
 ## Decided
 
-- **Platform: web.** Shawn, December 24, 2026. The design doc says Playdate, and that no longer applies.
-
-## Needed first
-
-### 1. How do Scripts connect?
-
-The doc says "sort of like Factorio" and "sort of like a pipes game". Those are different games to build.
-
-- **Tile grid (recommended).** Place and rotate Script tiles, and watch data packets move through them. Layout is the puzzle. Works with mouse and touch.
-- **Free canvas.** Drag Scripts anywhere and draw wires between them. A mouse makes this practical. It feels more like programming, it is fiddly on a phone, and the space between Scripts stops mattering.
-- **Script chain.** An ordered list where order is the puzzle. Fastest to build, with the least to play with.
-
-### 2. Does it have to play well on a phone?
-
-- **Computer first, usable on a phone (recommended).** The fake office computer gets room for several windows. Phones show one window at a time.
-- **Computer only.** Simplest, and lets the interface get dense.
-- **Phone and computer equally.** Limits the grid size and the number of things on screen.
-
-### 3. What is the player looking at when they annotate?
-
-Everything they process should turn out to be us. Recommended: every item is a real kind of 20th century broadcast (a ballgame, a sitcom laugh track, a launch countdown, a jingle), shown so abstractly that it reads as nonsense until the reveal. The web can also play sound, so items can be heard as well as seen. The alternative is random noise, which is cheaper and makes the reveal come from nowhere.
-
-### 4. How much does the player do at the ending?
-
-- **Playable last act (recommended).** The expedition is one final pipeline using everything learned. The silence at the end arrives on the same review screen where the game started.
-- **Cutscene.** Cheaper, and the player only watches.
-
-### 5. How long is the game?
-
-Recommended: 4 to 6 hours to the ending, with an actual end. Every promotion threshold and Script price depends on this number.
-
-## Needed before the second rank
-
-### 6. What does each promotion add?
-
-There are seven promotions and five named responsibilities. Recommended: some promotions add a system, and the two "Sr." promotions deepen the one the player just got.
+- **Platform: web**, deployed on GitHub Pages. The design doc says Playdate, and that no longer applies. No crank.
+- **Scripts link with pick whips.** Drag a line from one Script to another, as in After Effects. Different links give different results, speed and efficiency.
+- **Several ranks sit between Trainee and Manager.** We use Associate, Analyst, Sr. Analyst and Team Lead.
+- **All broadcast data comes from public domain items on archive.org**, shown as close to the real thing as possible. Every item's source and rights are in `src/data/broadcasts.ts`.
+- **The ending is played.** The expedition is one final pipeline, and the silence arrives on the screen where the game started.
+- **4 to 6 hours, with a real ending.**
+- **The look is distinctive.** Players take it for a futuristic game interface and learn at the end that it is an alien one. No orange, very little teal. Greens and purples are good.
+- **Each promotion adds a system or deepens one.** Table below.
+- **Work continues while the game is closed**, up to 8 hours, with a report on return.
+- **No firing and no game over.** Mistakes slow things down and get noted.
+- **Never show a body.** Time off requests, HR policies and small talk are slightly wrong, more so at each rank.
 
 | Rank | Adds |
 | --- | --- |
-| Trainee | Manual review, then first Scripts |
+| Trainee | Reviewing by hand |
+| Associate | First Scripts: Intake, Steady, Label, File |
+| Analyst | Skim, Check |
+| Sr. Analyst | Split, Fold |
+| Team Lead | Enlarge |
 | Manager | People: time off, performance, problem employees |
 | Sr. Manager | Scripts for people work |
 | Director | Prioritizing projects |
@@ -52,26 +31,20 @@ There are seven promotions and five named responsibilities. Recommended: some pr
 | SVP | Researching new technology |
 | CTO | The reveal and the expedition |
 
-### 7. Does work continue while the game is closed?
+## How the twist works with real footage
 
-Recommended: yes, capped at about 8 hours, with an "overnight report" on return. The cap keeps the story from being skipped overnight.
+Players see real people from the start, so the footage can't be the secret. They assume they are a person doing data annotation. The secret is who is doing the looking. The questions ("Which one is pulling?", "Is this the body or a covering?") read as badly written office prompts until the reveal, when they read as sincere.
 
-### 8. Can the player fail?
+## How the interface hints at its makers
 
-Recommended: no firing and no game over. Mistakes and neglected staff slow the flow down and get noted in an unsettling way.
+- Everything has three lobes, and every question has three answers.
+- The writing has three arms with six possible marks each. It is a working base six number system, and it runs under the credits counter all game. The ending can translate it.
+- Queues hold six. Levels go to six. The tuning ring has 36 ticks.
+- Nothing is square.
 
-### 9. How do we hint that everyone is an alien?
+## Still open
 
-Recommended: never show a body. Let time off requests, HR policies and small talk be slightly wrong, more so at each rank.
-
-## Can wait
-
-- **Title.** The doc's title gives away the twist, so the shipped name, page title and link previews should avoid "alien". "Office Work" is a placeholder taken from the repo name.
-- **Art and sound.** The look of the interface, and whether the office hum is slowly made of real broadcasts.
-- **Release.** Its own site, itch.io, or both, and whether it is free. A curious player can read a web game's files and find the ending.
-- **Saves.** In the browser for now. Clearing site data loses them, so a save export is worth adding before release. Accounts would need a server.
-
-## Technical choices already made in the scaffold
-
-- **TypeScript and Vite, no UI framework.** The build is static files that any web host can serve. A framework can be added if the office windows get complicated.
-- **Logic apart from drawing.** `src/core` never touches the page, so the economy can be tested and simulated without a browser.
+- **Title.** "Office Work" is a placeholder. The real one should avoid "alien".
+- **How the player's own people look** when they arrive at Manager, given that we never show a body.
+- **Release.** GitHub Pages only, or itch.io too. The published files can be read by anyone, so a curious player can find the ending.
+- **Save export.** Clearing site data loses a save.

@@ -114,7 +114,10 @@ export class Pipeline {
   }
 
   private newItem(): Item {
-    return { asset: this.nextAsset++, clarity: INTAKE_CLARITY, accuracy: 0, size: 1, value: 1 };
+    return {
+      asset: this.nextAsset++,
+      clarity: INTAKE_CLARITY, accuracy: 0, size: 1, value: 1, folded: false, enlarged: false,
+    };
   }
 
   private step(result: Output) {
