@@ -1,0 +1,17 @@
+name: Diagnose Safari video
+on:
+  push:
+    branches: [claude/project-thread-2xi3k9]
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci && npx vite build
+      - run: npx playwright install --with-deps webkit
+      - run: npx playwright test diagnose --project=iphone --trace off
