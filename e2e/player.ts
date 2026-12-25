@@ -170,7 +170,8 @@ export async function tuneByDragging(page: Page) {
 
 // Which of the three answers is right, or wrong, for the item on screen.
 export async function option(page: Page, right: boolean): Promise<number> {
-  const ask = await page.locator("#review [data-ask]").innerText();
+  // Not innerText, which is laid out: each word is its own box while it arrives.
+  const ask = await page.locator("#review [data-ask]").textContent();
   const options = await page.locator("#review [data-option] span").allInnerTexts();
   const question = broadcasts.flatMap((b) => b.questions).find((q) => q.ask === ask && q.options.join() === options.join());
   expect(question, `"${ask}" is in the broadcast data`).toBeTruthy();

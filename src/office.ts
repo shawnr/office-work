@@ -20,6 +20,8 @@ import { mountMarket } from "./ui/market";
 import { mountPeople } from "./ui/people";
 import { mountProjects } from "./ui/projects";
 import { mountResearch } from "./ui/research";
+import { growSkin } from "./ui/modal";
+import { reveal } from "./ui/reveal";
 import { mountReview } from "./ui/review";
 import { mountVisitor } from "./ui/visitor";
 import { amount, duration } from "./ui/text";
@@ -53,19 +55,19 @@ document.querySelector("#app")!.innerHTML = `
       `<button type="button" data-view="${name.toLowerCase()}" hidden>${wordGlyph(name)}<span>${name}</span><b data-badge hidden></b></button>`).join("")}
   </nav>
   <div class="foot"><p id="message" role="status"></p><button type="button" id="visitor" hidden></button></div>
-  <dialog>
+  <dialog id="news"></dialog>`;
+
+const find = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
+const dialog = find<HTMLDialogElement>("#news"); // a visitor brings their own
+growSkin(dialog).innerHTML = `
     <svg class="rings" viewBox="-200 -200 400 400" aria-hidden="true">${Array.from({ length: 9 }, (_, i) =>
       `<path pathLength="1" style="--i:${i}" d="${lobePath(66 + i * 15, 0.09, -Math.PI / 2 + i * 0.05)}"/>`).join("")}</svg>
     <div data-dialog-glyph></div>
     <h2></h2>
     <p></p>
     <ul data-new></ul>
-    <form method="dialog"><button>Continue</button></form>
-  </dialog>`;
-
-const find = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
+    <form method="dialog"><button class="main">Continue</button></form>`;
 const field = find<HTMLCanvasElement>("#field");
-const dialog = find<HTMLDialogElement>("dialog"); // news. A visitor brings their own
 const message = find<HTMLElement>("#message");
 
 const game = new Game(saved);
@@ -96,11 +98,11 @@ function showNext() {
   if (!next) return;
   find("[data-dialog-glyph]").innerHTML = wordGlyph(next.title);
   dialog.querySelector("h2")!.textContent = next.title;
-  dialog.querySelector("p")!.textContent = next.text;
   dialog.classList.toggle("promotion", !!next.promotion);
   find("[data-new]").innerHTML = (next.scripts ?? [])
     .map((kind) => `<li>${wordGlyph(SCRIPTS[kind].name)}<span>${SCRIPTS[kind].name}</span></li>`).join("");
   dialog.showModal();
+  reveal(dialog.querySelector("p")!, next.text);
 }
 dialog.addEventListener("close", showNext);
 
@@ -157,7 +159,7 @@ const people = mountPeople(find("#people"), game, (person) => {
     } else say(`${person.name} stays put.`);
     if (small) showView("people");
   });
-}, say, persist);
+}, say, persist, () => visitor.open());
 
 const change = () => persist();
 const projects = mountProjects(find("#projects"), game, say, change);
@@ -187,7 +189,7 @@ function drawHeader() {
   // The last promotion comes from new technology and not from merit.
   const climbed = game.rank === SVP ? game.techs.length / TECHS.length : rankProgress(game.merit);
   const progress = Math.floor(climbed * 72) / 72;
-  const waiting = game.team?.requests.length ?? 0;
+  const waiting = game.team ? game.team.requests.length + (game.visitor ? 1 : 0) : 0;
   const key = [game.filed + game.errors === 0, waiting, rank, amount(game.credits), progress, innerWidth, innerHeight, Math.round(centre.x), Math.round(centre.y), document.body.dataset.view].join();
   if (key === drawn) return;
   drawn = key;
@@ -198,7 +200,7 @@ function drawHeader() {
   find<HTMLElement>("nav").hidden = game.rank < 1;
   document.body.classList.toggle("managed", game.rank >= MANAGER);
   setSky(game.rank);
-  const badge = find<HTMLElement>("[data-view=people] [data-badge]");
+  const badge = find<HTMLElement>("nav [data-view=people] [data-badge]");
   badge.hidden = waiting === 0;
   badge.textContent = String(waiting);
   find("[data-rank]").textContent = rank;

@@ -53,7 +53,8 @@ Players see real people from the start, so the footage can't be the secret. They
 - Everything has three lobes, and every question has three answers.
 - The writing has three arms with six possible marks each. It is a working base six number system, and it runs under the credits counter all game. The ending can translate it.
 - Queues hold six. Levels go to six. The tuning ring has 36 ticks.
-- Nothing is square.
+- Nothing is square. A dialog grows a skin around its contents (`src/ui/modal.ts`), and buttons swell like seeds. The one solid purple button on a screen is the way forward.
+- Text arrives as office signs and settles into letters (`src/ui/reveal.ts`). It is plain text again within two seconds, for screen readers.
 
 ## Sr. Manager through SVP
 
@@ -67,7 +68,14 @@ Claude's calls on December 25, 2026, and Shawn can change any of them.
 
 ## Colleagues
 
+Anyone who is waiting, a visitor included, can be found on the People page as well as at the bottom of the screen.
+
 Dorrit, Halm and Bevin stop by the desk from Associate up. They are in `src/data/talk.ts`, in order, about one every two minutes while a rank has any left. They wait at the bottom of the screen, never leave, and remember some answers. Talking to them pays nothing. Some visits are played: a narrow corridor, a lift, a badge to read, a handshake, applause and a group photo. They are in `src/ui/acts.ts`. Every way they can go has its own result, and none of them can be lost.
+
+## Sound
+
+- On an iPhone the game plays even when the silent switch is on, as a video would. Safari mutes Web Audio otherwise. "Sound off" gives the phone back to other apps, and leaving the page stops it.
+- Films and pictures have no sound of their own, so they hiss while the ring turns. Items chime when they are clear and when they are filed.
 
 ## The review items
 

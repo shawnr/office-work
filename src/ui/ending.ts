@@ -47,7 +47,7 @@ function count(value: number, label: string) {
 
 // Shows markup with one button and waits for it.
 function panel(html: string, button: string): Promise<void> {
-  main.innerHTML = `<div class="panel">${html}<button type="button">${button}</button></div>`;
+  main.innerHTML = `<div class="panel">${html}<button type="button" class="main">${button}</button></div>`;
   say("");
   draw = () => {};
   centre = () => ({ x: innerWidth / 2, y: innerHeight / 2, radius: 60 });
@@ -92,7 +92,7 @@ function expedition(): Promise<Voyage> {
     <div class="voyage">
       <p>${fill(EXPEDITION)}</p>
       <section id="scripts" aria-label="Scripts"></section>
-      <button type="button" class="go">Send them</button>
+      <button type="button" class="go main">Send them</button>
     </div>`;
   const game = new Game();
   const spots = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0.5, 1]];
