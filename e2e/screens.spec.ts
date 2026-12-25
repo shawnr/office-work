@@ -26,12 +26,19 @@ for (const [rank, { title }] of RANKS.entries()) {
 
       const found = await page.evaluate((smallest) => {
         const buttons = [...document.querySelectorAll<HTMLElement>("button, [role=slider]")].filter((b) => b.checkVisibility());
+        // A row that slides sideways may hold buttons that are off to one side.
+        const slides = (b: HTMLElement) => {
+          for (let e = b.parentElement; e && e !== document.body; e = e.parentElement) {
+            if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth) return true;
+          }
+          return false;
+        };
         const name = (b: HTMLElement) => b.getAttribute("aria-label") || b.innerText;
         return {
           sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
           outside: buttons.filter((b) => {
             const box = b.getBoundingClientRect();
-            return box.left < -1 || box.right > innerWidth + 1;
+            return (box.left < -1 || box.right > innerWidth + 1) && !slides(b);
           }).map(name),
           tiny: buttons.filter((b) => {
             const box = b.getBoundingClientRect();

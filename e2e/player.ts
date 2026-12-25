@@ -4,6 +4,7 @@
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
 import { RANKS } from "../src/core/career";
 import { Game } from "../src/core/game";
+import { tidy } from "../src/core/layout";
 import { save } from "../src/core/save";
 import { broadcasts } from "../src/data/broadcasts";
 
@@ -34,9 +35,11 @@ export async function startAt(page: Page, rank: number) {
   const game = new Game({ credits: merit, merit, filed: merit, errors: 0, nodes: [] });
   const [intake, file] = game.board.nodes;
   if (intake) {
-    const label = game.board.add("label", 0.5, 0.9);
+    const label = game.board.add("label", 0.5, 0.5);
     game.link(intake.id, 0, label.id);
     game.link(label.id, 0, file.id);
+    const { width, height } = page.viewportSize()!;
+    tidy(game.board.nodes, height > width);
   }
   const stored: [string, string][] = [];
   save(() => ({ getItem: () => null, setItem: (key, value) => stored.push([key, value]) }), game.save(Date.now()));

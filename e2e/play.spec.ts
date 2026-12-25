@@ -65,6 +65,8 @@ test("seats a person with a Script", async ({ page }) => {
 test("keeps the ring reachable by keyboard from the top of the page", async ({ page, browserName }) => {
   test.skip(browserName === "webkit", "Safari only tabs to buttons when the player turns that on");
   await page.goto("./");
+  // Browsers also stop at a view that scrolls, so allow one stop before it.
   await page.keyboard.press("Tab");
+  if (!(await ring(page).evaluate((e) => e === document.activeElement))) await page.keyboard.press("Tab");
   await expect(ring(page)).toBeFocused();
 });
