@@ -7,4 +7,5 @@
 .answers.pictures kbd { display: none; }
 @media (max-width: 900px) {
   .answers.pictures { flex-wrap: nowrap; }
+  .answers.pictures button { flex: 1 1 0; min-width: 0; padding-inline: 4px; } /* a long label must not squeeze the others */
 }
