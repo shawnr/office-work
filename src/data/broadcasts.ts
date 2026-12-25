@@ -454,6 +454,72 @@ const SOURCES = {
     year: 1959,
     rights: "NASA photograph. Works of the US government have no copyright.",
   },
+  orch: {
+    source: "https://archive.org/details/LhommeOrchestre",
+    title: "L'homme orchestre (The One-Man Band)",
+    year: 1900,
+    rights: "Published in 1900, so its US copyright has expired.",
+  },
+  monster: {
+    source: "https://archive.org/details/LeMonstre",
+    title: "Le Monstre (The Monster)",
+    year: 1903,
+    rights: "Published in 1903, so its US copyright has expired.",
+  },
+  pot: {
+    source: "https://archive.org/details/LeChaudronInfernal",
+    title: "Le Chaudron Infernal (The Infernal Boiling Pot)",
+    year: 1903,
+    rights: "Published in 1903, so its US copyright has expired.",
+  },
+  mesmer: {
+    source: "https://archive.org/details/A_Mesmerian_Experiment",
+    title: "A Mesmerian Experiment",
+    year: 1905,
+    rights: "Published in 1905, so its US copyright has expired.",
+  },
+  hotel: {
+    source: "https://archive.org/details/ElHotelElectrico",
+    title: "El Hotel Electrico (The Electric Hotel)",
+    year: 1908,
+    rights: "Published in 1908, so its US copyright has expired.",
+  },
+  gertie: {
+    source: "https://archive.org/details/Gertie",
+    title: "Gertie the Dinosaur",
+    year: 1914,
+    rights: "Published in 1914, so its US copyright has expired.",
+  },
+  roll: {
+    source: "https://archive.org/details/LeaveItt1940",
+    title: "Leave It to Roll-Oh",
+    year: 1940,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives.",
+  },
+  snafu: {
+    source: "https://archive.org/details/booby_traps",
+    title: "Private Snafu: Booby Traps",
+    year: 1944,
+    rights: "Made by the US Army. Works of the US government have no copyright.",
+  },
+  felix: {
+    source: "https://archive.org/details/felix-the-cat-1919",
+    title: "Felix the Cat: Non-Stop Fright",
+    year: 1927,
+    rights: "Published in 1927, so its US copyright has expired.",
+  },
+  farm: {
+    source: "https://archive.org/details/rural_civil_defense_tv_spots_1965",
+    title: "Rural Civil Defense TV Spots",
+    year: 1965,
+    rights: "Made by the US Office of Civil Defense. Works of the US government have no copyright.",
+  },
+  toys: {
+    source: "https://archive.org/details/physics_of_toys_in_space",
+    title: "Physics of Toys in Space",
+    year: 1993,
+    rights: "Made by NASA. Works of the US government have no copyright.",
+  },
 };
 
 export const broadcasts: Broadcast[] = [
@@ -545,6 +611,20 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "sixofme", kind: "moving", file: "sixofme.mp4", ...SOURCES.orch,
+    questions: [
+      { ask: "How are these related?", options: ["They are all the same one", "By marriage", "They met today"], answer: 0 },
+      { ask: "Who do you thank after the music?", options: ["The chairs", "One of them. It will pass it on", "All of them, by name"], answer: 1 },
+    ],
+  },
+  {
+    id: "fanned", kind: "moving", file: "fanned.mp4", ...SOURCES.orch,
+    questions: [
+      { ask: "What is behind the fan?", options: ["A larger fan", "The rent", "Somebody was, a moment ago"], answer: 2 },
+      { ask: "Is it warm in there?", options: ["The fan thinks so", "No", "It is snowing"], answer: 0 },
+    ],
+  },
+  {
     id: "grate", kind: "moving", file: "grate.mp4", ...SOURCES.street,
     questions: [
       { ask: "Where is the wind coming from?", options: ["The sky", "The tall one", "The floor"], answer: 2 },
@@ -573,6 +653,27 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "bony", kind: "moving", file: "bony.mp4", ...SOURCES.monster,
+    questions: [
+      { ask: "Does this one know it is supposed to be lying down?", options: ["It was told", "It does not care", "It is lying down"], answer: 1 },
+      { ask: "What is it missing?", options: ["Everything soft", "A hat", "Its keys"], answer: 0 },
+    ],
+  },
+  {
+    id: "simmer", kind: "moving", file: "simmer.mp4", ...SOURCES.pot,
+    questions: [
+      { ask: "Was that one invited into the pot?", options: ["Yes", "It is the cook", "No, it was put there"], answer: 2 },
+      { ask: "Is dinner ready?", options: ["We should leave", "Nearly", "It is lunch"], answer: 0 },
+    ],
+  },
+  {
+    id: "statues", kind: "moving", file: "statues.mp4", ...SOURCES.mesmer,
+    questions: [
+      { ask: "How long can they hold still?", options: ["A century", "Not very long", "They are furniture"], answer: 1 },
+      { ask: "Which one moved?", options: ["You did", "None", "More than one"], answer: 2 },
+    ],
+  },
+  {
     id: "hauling", kind: "moving", file: "hauling.mp4", ...SOURCES.trip,
     questions: [
       { ask: "Which one is pulling?", options: ["The seated one", "The four-legged one", "Neither"], answer: 1 },
@@ -584,6 +685,41 @@ export const broadcasts: Broadcast[] = [
     questions: [
       { ask: "Do they know they are being recorded?", options: ["Yes", "No", "They are asleep"], answer: 0 },
       { ask: "Are their heads covered?", options: ["No", "Yes, mostly", "They have none"], answer: 1 },
+    ],
+  },
+  {
+    id: "shoebrush", kind: "moving", file: "shoebrush.mp4", ...SOURCES.hotel,
+    questions: [
+      { ask: "Who is holding the brush?", options: ["Nobody. It works here", "The shoe", "A very small one"], answer: 0 },
+      { ask: "Should the brush be thanked?", options: ["It has no feelings", "Yes, to be safe", "It is angry already"], answer: 1 },
+    ],
+  },
+  {
+    id: "combed", kind: "moving", file: "combed.mp4", ...SOURCES.hotel,
+    questions: [
+      { ask: "What has got into the hair?", options: ["A bird", "Rain", "A comb, with nobody on it"], answer: 2 },
+      { ask: "Does this one mind?", options: ["It is used to being looked after", "Yes", "It is a picture"], answer: 0 },
+    ],
+  },
+  {
+    id: "lathered", kind: "moving", file: "lathered.mp4", ...SOURCES.hotel,
+    questions: [
+      { ask: "Something is touching this face. What should it do?", options: ["Bite", "Stay very still", "Run"], answer: 1 },
+      { ask: "What will be gone afterward?", options: ["The nose", "The memory", "The hair on its chin"], answer: 2 },
+    ],
+  },
+  {
+    id: "selfwriting", kind: "moving", file: "selfwriting.mp4", ...SOURCES.hotel,
+    questions: [
+      { ask: "Who is writing this?", options: ["The pen", "Its mother", "You"], answer: 0 },
+      { ask: "Is it private?", options: ["It is a menu", "Yes, and we are reading it", "No"], answer: 1 },
+    ],
+  },
+  {
+    id: "switches", kind: "moving", file: "switches.mp4", ...SOURCES.hotel,
+    questions: [
+      { ask: "What happens if it pulls the wrong one?", options: ["A bell", "It has done so before", "Everybody upstairs moves"], answer: 2 },
+      { ask: "Which one is the light?", options: ["It does not remember either", "The big one", "There is no light"], answer: 0 },
     ],
   },
   {
@@ -621,6 +757,34 @@ export const broadcasts: Broadcast[] = [
     questions: [
       { ask: "Which part of the body makes this tune?", options: ["The knees", "The lips", "The ears"], answer: 1 },
       { ask: "What are the words?", options: ["They are private", "They are about soup", "There are none"], answer: 2 },
+    ],
+  },
+  {
+    id: "bowing", kind: "moving", file: "bowing.mp4", ...SOURCES.gertie,
+    questions: [
+      { ask: "Is this one real?", options: ["Yes, but shy", "No, it is made of lines", "It is behind the paper"], answer: 1 },
+      { ask: "What did somebody just ask it to do?", options: ["To leave", "To pay", "To bow"], answer: 2 },
+    ],
+  },
+  {
+    id: "weeping", kind: "moving", file: "weeping.mp4", ...SOURCES.gertie,
+    questions: [
+      { ask: "Why is it crying?", options: ["Somebody was short with it", "It is hungry", "It is raining"], answer: 0 },
+      { ask: "What would you give it?", options: ["A form", "A pumpkin", "A chair"], answer: 1 },
+    ],
+  },
+  {
+    id: "dancing", kind: "moving", file: "dancing.mp4", ...SOURCES.gertie,
+    questions: [
+      { ask: "How much does this one weigh?", options: ["As much as a chair", "Less when it is happy", "Nothing. It is drawn"], answer: 2 },
+      { ask: "Can the ground take it?", options: ["So far", "No", "The ground left"], answer: 0 },
+    ],
+  },
+  {
+    id: "sleepy", kind: "moving", file: "sleepy.mp4", ...SOURCES.gertie,
+    questions: [
+      { ask: "What is it drinking?", options: ["The road", "The whole lake", "Soup"], answer: 1 },
+      { ask: "Did it leave any for the others?", options: ["Half", "A cup", "No"], answer: 2 },
     ],
   },
   {
@@ -667,6 +831,27 @@ export const broadcasts: Broadcast[] = [
     questions: [
       { ask: "Who is this one talking to?", options: ["The object", "Itself", "Somebody far away"], answer: 2 },
       { ask: "Why does it hold the object so close?", options: ["To hear", "To warm it", "To keep it from others"], answer: 0 },
+    ],
+  },
+  {
+    id: "prizemoney", kind: "moving", file: "prizemoney.mp4", ...SOURCES.felix,
+    questions: [
+      { ask: "What is this one doing with the numbers?", options: ["Eating them", "Working something out", "Selling them"], answer: 1 },
+      { ask: "Is it the right kind of animal for this?", options: ["It is the only one who applied", "No", "Ask it again in winter"], answer: 0 },
+    ],
+  },
+  {
+    id: "cloudhorse", kind: "moving", file: "cloudhorse.mp4", ...SOURCES.felix,
+    questions: [
+      { ask: "What is the small one standing on?", options: ["A hill", "A letter", "Something large and soft that has not noticed"], answer: 2 },
+      { ask: "Should the large one be told?", options: ["Yes, but not now", "It knows", "There is no small one"], answer: 0 },
+    ],
+  },
+  {
+    id: "openwide", kind: "moving", file: "openwide.mp4", ...SOURCES.felix,
+    questions: [
+      { ask: "What is the large one saying?", options: ["Goodbye", "Ah", "A number"], answer: 1 },
+      { ask: "Who asked it to?", options: ["Nobody", "The small one", "The furniture"], answer: 0 },
     ],
   },
   {
@@ -732,6 +917,27 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "metalface", kind: "moving", file: "metalface.mp4", ...SOURCES.roll,
+    questions: [
+      { ask: "What is this one feeling?", options: ["The face does not change", "Joy", "It misses the kitchen"], answer: 0 },
+      { ask: "Would you let it hold something you love?", options: ["It is already holding it", "Not the first day", "Yes"], answer: 1 },
+    ],
+  },
+  {
+    id: "greeter", kind: "moving", file: "greeter.mp4", ...SOURCES.roll,
+    questions: [
+      { ask: "Why is the visitor leaving so quickly?", options: ["It is late", "It is a race", "It met who lives here"], answer: 2 },
+      { ask: "Was the large one rude?", options: ["No, it only opened the door", "Yes", "It apologized"], answer: 0 },
+    ],
+  },
+  {
+    id: "orders", kind: "moving", file: "orders.mp4", ...SOURCES.roll,
+    questions: [
+      { ask: "Which button would you like to be told?", options: ["Get hat", "I would rather be asked", "Scram"], answer: 1 },
+      { ask: "What do the buttons do?", options: ["They play music", "They are candies", "They tell the large one what to do"], answer: 2 },
+    ],
+  },
+  {
     id: "yesterday", kind: "sound", file: "yesterday.mp3", ...SOURCES.fdr,
     transcript: "“Yesterday, December 7th, 1941, a date which will live in infamy, the United States of America…”",
     questions: [
@@ -764,6 +970,27 @@ export const broadcasts: Broadcast[] = [
     questions: [
       { ask: "How does each group end?", options: ["With an apology", "With a long sound", "It does not end"], answer: 1 },
       { ask: "Is this one in pain?", options: ["Yes", "Only at the end", "No, it is practicing"], answer: 2 },
+    ],
+  },
+  {
+    id: "hoofed", kind: "moving", file: "hoofed.mp4", ...SOURCES.snafu,
+    questions: [
+      { ask: "How many are in this picture?", options: ["2", "1", "6"], answer: 0 },
+      { ask: "Does the thirsty one know whose milk that is?", options: ["It asked", "It has not looked up", "It is its own"], answer: 1 },
+    ],
+  },
+  {
+    id: "chewing", kind: "moving", file: "chewing.mp4", ...SOURCES.snafu,
+    questions: [
+      { ask: "What does this face mean?", options: ["It agrees", "It is singing", "It knows something you do not"], answer: 2 },
+      { ask: "Should you wait for it to finish?", options: ["It will not finish", "Yes", "It has finished"], answer: 0 },
+    ],
+  },
+  {
+    id: "haloed", kind: "moving", file: "haloed.mp4", ...SOURCES.snafu,
+    questions: [
+      { ask: "Where is this one now?", options: ["At lunch", "Up there, and it is sorry", "In bed"], answer: 1 },
+      { ask: "What did it touch?", options: ["Nothing", "A friend", "The wrong thing"], answer: 2 },
     ],
   },
   {
@@ -1335,6 +1562,41 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "woodenguest", kind: "moving", file: "woodenguest.mp4", ...SOURCES.farm,
+    questions: [
+      { ask: "Is this one all right?", options: ["It is wood, so yes", "It is ill", "It is late"], answer: 0 },
+      { ask: "Where do the strings go?", options: ["To its mother", "We do not ask it that", "Into the chair"], answer: 1 },
+    ],
+  },
+  {
+    id: "tuckedin", kind: "moving", file: "tuckedin.mp4", ...SOURCES.farm,
+    questions: [
+      { ask: "Does wood need to sleep?", options: ["It likes to be included", "Never", "Only on weekends"], answer: 0 },
+      { ask: "Who put it to bed?", options: ["The bed", "A friend", "Whoever holds the strings"], answer: 2 },
+    ],
+  },
+  {
+    id: "portrait", kind: "moving", file: "portrait.mp4", ...SOURCES.farm,
+    questions: [
+      { ask: "Who is in the oval?", options: ["Its brother", "Itself, the other way around", "The manager"], answer: 1 },
+      { ask: "Has it noticed that it is wood?", options: ["Not yet", "It is not wood", "It told everybody"], answer: 0 },
+    ],
+  },
+  {
+    id: "prepared", kind: "moving", file: "prepared.mp4", ...SOURCES.farm,
+    questions: [
+      { ask: "What should you be?", options: ["Taller", "Prepared", "Elsewhere"], answer: 1 },
+      { ask: "Prepared for what?", options: ["It would sooner not say", "Lunch", "A dance"], answer: 0 },
+    ],
+  },
+  {
+    id: "indoors", kind: "moving", file: "indoors.mp4", ...SOURCES.farm,
+    questions: [
+      { ask: "How long will it be in there?", options: ["An hour", "14 days", "Until spring"], answer: 1 },
+      { ask: "What will it miss the most?", options: ["The outside", "The cans", "Its elbows"], answer: 0 },
+    ],
+  },
+  {
     id: "cold", kind: "moving", file: "cold.mp4", ...SOURCES.mood,
     questions: [
       { ask: "Is the tall cold box a member of the family?", options: ["No, but it is treated well", "Yes", "It is the eldest"], answer: 0 },
@@ -1568,6 +1830,20 @@ export const broadcasts: Broadcast[] = [
     questions: [
       { ask: "What is wrong with how this one bends?", options: ["It should not bend at all", "It bends too quietly", "It bends in the wrong place"], answer: 2 },
       { ask: "Which part should do the work?", options: ["The legs", "The hair", "The box"], answer: 0 },
+    ],
+  },
+  {
+    id: "notfalling", kind: "moving", file: "notfalling.mp4", ...SOURCES.toys,
+    questions: [
+      { ask: "Which way is down?", options: ["Left", "Up", "It has not been decided"], answer: 2 },
+      { ask: "What is the ring for?", options: ["Looking at you through", "Eating", "Sleeping in"], answer: 0 },
+    ],
+  },
+  {
+    id: "letgo", kind: "moving", file: "letgo.mp4", ...SOURCES.toys,
+    questions: [
+      { ask: "Why is it so fond of the ball?", options: ["It is the only one up here", "It is a fruit", "It made it"], answer: 0 },
+      { ask: "Would the ball fall if it let go?", options: ["Yes", "No, and that is the trouble", "It has fallen"], answer: 1 },
     ],
   },
   {
