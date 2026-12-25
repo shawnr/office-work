@@ -40,6 +40,7 @@ export function load(store: Store): Saved | undefined {
         const saved: Saved = { credits, merit, filed, errors, nodes, seen };
         // Saves from before people existed have no team. Those players get a new one.
         if (isTeam(team)) saved.team = team;
+        if (data.roomy === true) saved.roomy = true;
         return saved;
       }
       return undefined;

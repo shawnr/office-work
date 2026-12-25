@@ -29,7 +29,7 @@ export const RANKS: Rank[] = [
   },
   {
     title: "Manager", merit: 6000, unlocks: [],
-    note: "Three people have arrived. Seat each one with a Script to speed it up. They will ask you for things.",
+    note: "Three people have arrived. Seat each one with a Script. They will want things.",
   },
 ];
 

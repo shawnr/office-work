@@ -96,7 +96,7 @@ function expedition(): Promise<Voyage> {
     </div>`;
   const game = new Game();
   const spots = [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [0.5, 0.5], [1, 0.5], [0.5, 1]];
-  VOYAGE_KINDS.forEach((kind, i) => game.board.add(kind, spots[i][0], spots[i][1]));
+  VOYAGE_KINDS.forEach((kind, i) => game.board.add(kind, 0.5 + (spots[i][0] - 0.5) * 0.18, 0.5 + (spots[i][1] - 0.5) * 0.18));
   const go = main.querySelector<HTMLButtonElement>(".go")!;
   const describe = () => {
     const plan = voyage(game.board);

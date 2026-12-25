@@ -1,6 +1,7 @@
 // Everything the player owns: credits, rank and the Script board.
 
 import { MANAGER, rankFor, unlockedKinds } from "./career";
+import { tidy } from "./layout";
 import { Pipeline, type LinkResult, type Node, type SavedNode } from "./pipeline";
 import { MAX_LEVEL, SCRIPTS, type Kind } from "./scripts";
 import { Team, TEAM_LIMIT, TEAM_START, type Person, type SavedTeam } from "./team";
@@ -16,6 +17,7 @@ export type Saved = {
   errors: number;
   nodes: SavedNode[];
   team?: SavedTeam; // from Manager up
+  roomy?: boolean; // places are on the large board. Older saves are laid out again
   seen: number; // when the save was made, in milliseconds
 };
 
@@ -38,6 +40,7 @@ export class Game {
       this.filed = saved.filed;
       this.errors = saved.errors;
     }
+    if (saved && !saved.roomy) tidy(this.board.nodes, true);
     if (this.rank >= 1 && this.board.nodes.length === 0) this.welcomeBoard();
     if (this.rank >= MANAGER) this.team = new Team(this.random, saved?.team);
     this.team?.seat(this.board.nodes);
@@ -48,8 +51,8 @@ export class Game {
   }
 
   private welcomeBoard() {
-    this.board.add("intake", 0.2, 0.3);
-    this.board.add("file", 0.8, 0.6);
+    this.board.add("intake", 0.44, 0.44);
+    this.board.add("file", 0.56, 0.56);
   }
 
   private earn(credits: number, filed: number) {
@@ -167,6 +170,6 @@ export class Game {
 
   save(now: number): Saved {
     const { credits, merit, filed, errors } = this;
-    return { credits, merit, filed, errors, nodes: this.board.save(), team: this.team?.save(), seen: now };
+    return { credits, merit, filed, errors, nodes: this.board.save(), team: this.team?.save(), roomy: true, seen: now };
   }
 }
