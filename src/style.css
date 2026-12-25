@@ -211,10 +211,10 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 .price { position: absolute; left: 50%; top: 50%; font: 500 20px/1 "MuseoModerno Variable", sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; }
 
 .techs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; width: 100%; max-width: 560px; }
-.tech .outline + .outline { fill: none; stroke-opacity: 0.35; }
+.tech.ready .outline { stroke: var(--signal); stroke-width: 3; }
+#research .details .glyph { font-size: 28px; vertical-align: middle; margin-right: 8px; color: var(--signal); }
 .tech[aria-pressed="true"] { border-radius: 60px 44px 60px 44px / 70px 60px 46px 60px; }
 .tech.owned .outline { fill: var(--leaf-light); stroke-opacity: 1; }
-.tech.ready > .glyph { color: var(--signal); }
 .tech strong { line-height: 1.15; }
 
 nav { display: none; justify-content: center; gap: 10px; padding: 8px; }
@@ -225,10 +225,45 @@ nav button[aria-pressed="true"] { background: var(--ink); color: var(--shell); }
 #visitor { min-height: 40px; padding: 4px 20px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; background: var(--signal); color: var(--shell); animation: visit 1.4s ease-out; }
 #visitor .glyph { font-size: 24px; }
 @keyframes visit { from { transform: translateX(60px); opacity: 0; } }
-dialog.talk { padding: 30px 24px; }
+dialog.talk { padding: 30px 24px; width: min(420px, calc(100vw - 32px)); }
 dialog.talk .answers { display: grid; gap: 14px; margin-top: 20px; }
 dialog.talk .answers button { width: 100%; min-width: 0; transform: none; }
 dialog.talk p { font-size: 20px; line-height: 1.35; margin: 14px 0 0; }
+.stage { display: grid; place-items: center; min-height: 190px; margin-top: 12px; }
+dialog.talk .act p { font-size: 17px; min-height: 2.8em; }
+dialog.talk .act .answers { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); touch-action: none; }
+dialog.talk .act .answers:has(button:nth-child(4)) { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+dialog.talk .act .answers button { display: flex; align-items: center; justify-content: center; gap: 8px; line-height: 1.15; user-select: none; -webkit-touch-callout: none; }
+.token { width: 68px; height: 68px; display: grid; place-items: center; font-size: 26px; }
+.token > * { grid-area: 1 / 1; }
+.token svg { width: 100%; height: 100%; overflow: visible; }
+.token path { stroke: var(--ink); stroke-width: 2; }
+.token svg:first-child path { fill: #d9c6f7; }
+.token.you svg:first-child path { fill: var(--leaf-light); }
+.corridor { position: relative; width: 170px; height: 190px; border: solid var(--ink); border-width: 0 2px; border-radius: 26px / 90px; --side: 0; --near: 0; }
+.corridor .token { position: absolute; left: calc(50% - 34px); transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.corridor .them { top: 0; translate: calc(var(--side) * 38px) calc(var(--near) * 5px); }
+.corridor .you { bottom: 0; translate: calc(var(--side) * 38px) calc(var(--near) * -5px); }
+.floors { display: flex; gap: 10px; }
+.floors i { width: 14px; height: 14px; border: 2px solid var(--ink); border-radius: 60% 40% 60% 40% / 50% 60% 40% 60%; }
+.floors i.on { background: var(--signal); }
+.car { display: flex; gap: 18px; padding: 18px 26px; border: 2px solid var(--ink); border-radius: 44px 30px 44px 30px; animation: hum 0.5s infinite alternate ease-in-out; }
+@keyframes hum { to { translate: 0 1.5px; } }
+.badge { font-size: 110px; line-height: 1; padding: 22px 34px; background: var(--leaf-light); border: 2px solid var(--ink); border-radius: 60px 44px 60px 44px; }
+.hands { display: flex; gap: 44px; transition: gap 0.3s; }
+.hands .token { width: 88px; height: 88px; }
+.hands.held { gap: 0; animation: shake 0.42s infinite alternate ease-in-out; }
+.hands.held .token { margin: 0 -9px; }
+@keyframes shake { from { translate: 0 -11px; } to { translate: 0 11px; } }
+.crowd { position: relative; width: 252px; height: 170px; }
+.crowd > div { position: absolute; left: calc(50% - 34px + var(--x)); top: calc(50% - 34px + var(--y)); }
+.crowd .clapping { animation: clap 0.36s var(--late) infinite; }
+@keyframes clap { 40% { scale: 0.8 1.08; } }
+.crowd .token:not(.clapping, .open) { opacity: 0.55; }
+.posing .token svg { transition: scale 0.12s; }
+.posing .token:not(.open) svg { scale: 1 0.16; }
+.crowd.flash { animation: flash 0.5s; }
+@keyframes flash { from { filter: brightness(3); } }
 #message { margin: 0; padding: 6px 28px 18px; min-height: 48px; text-align: center; }
 
 dialog { border: 2px solid var(--ink); background: var(--shell); color: var(--ink); max-width: min(420px, calc(100vw - 32px)); padding: 36px; text-align: center; border-radius: 120px 60px 120px 60px / 90px 120px 70px 120px; }

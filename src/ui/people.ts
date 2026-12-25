@@ -6,6 +6,7 @@ import { POLICY_COST, type Game } from "../core/game";
 import { SCRIPTS } from "../core/scripts";
 import { DAY, help, TEAM_LIMIT, type Person, type Policies, type Request } from "../core/team";
 import { wordGlyph } from "./glyph";
+import { POLICIES } from "../data/requests";
 import { lobePath } from "./shape";
 import { amount } from "./text";
 
@@ -192,7 +193,7 @@ export function mountPeople(
   const POLICY_WORDS: Record<keyof Policies, { name: string; answers: [string, string, string] }> = {
     time: { name: "Time off", answers: ["Always", "Half of it", "Never"] },
     problem: { name: "Problems", answers: ["First thing", "Second thing", "Third thing"] },
-    rating: { name: "Ratings", answers: ["All are above average", "All are average", "All are below average"] },
+    rating: { name: "Ratings", answers: ["All are better", "All are the same", "All are worse"] },
   };
   let policyKey = "";
   function drawPolicies() {
@@ -213,10 +214,9 @@ export function mountPeople(
     }).join("");
     policies.querySelectorAll<HTMLButtonElement>("button").forEach((button) => button.addEventListener("click", () => {
       const kind = button.dataset.policy as keyof Policies;
-      const { name, answers } = POLICY_WORDS[kind];
       const next = team.policies[kind] === null ? 0 : (team.policies[kind]! + 1) % 3;
       if (!game.setPolicy(kind, next)) return say(`This policy costs ${amount(POLICY_COST[kind])} credits to write.`);
-      say(`${name}: ${answers[next].toLowerCase()}. It has been read aloud to everyone.`);
+      say(POLICIES[kind][next]);
       onChange();
     }));
     if (focused >= 0) policies.querySelectorAll("button")[focused]?.focus({ preventScroll: true });

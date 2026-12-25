@@ -2,6 +2,8 @@
 
 import { CTO, DIRECTOR, RANKS, SR_MANAGER, SVP, VP } from "../src/core/career";
 import { TECHS } from "../src/data/projects";
+import { TALKS } from "../src/data/talk";
+import type { Page } from "@playwright/test";
 import { closeDialogs, expect, openView, startAt, test } from "./player";
 
 const message = "#message";
@@ -73,4 +75,42 @@ test("an address can open a sample office without touching the real one", async 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(RANKS[8].title);
   await page.goto("./");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(RANKS[0].title);
+});
+
+// Everyone before `id` has already been spoken to.
+const before = (id: string) => Object.fromEntries(TALKS.slice(0, TALKS.findIndex((t) => t.id === id)).map((t) => [t.id, 1]));
+
+async function meet(page: Page, rank: number, id: string) {
+  await page.clock.install();
+  await startAt(page, rank, { talks: before(id) });
+  await closeDialogs(page);
+  for (let i = 0; i < 30; i++) await page.clock.fastForward(4000);
+  await page.clock.runFor(2000);
+  await page.locator("#visitor").click();
+  const talk = page.getByRole("dialog");
+  await talk.getByRole("button").first().click();
+  return talk;
+}
+
+test("a corridor can only be passed by giving up", async ({ page }) => {
+  const talk = await meet(page, 1, "corridor");
+  for (const side of ["Left", "Right", "Left", "Right", "Left", "Right"]) await talk.getByRole("button", { name: side }).click();
+  await expect(talk).toContainText("Dorrit turns around");
+});
+
+test("a handshake lasts as long as it is held, by keyboard", async ({ page }) => {
+  const talk = await meet(page, 4, "shake");
+  const hold = talk.getByRole("button", { name: "Hold" });
+  await hold.focus();
+  await page.keyboard.down("Space");
+  await page.clock.runFor(2500);
+  await expect(talk).toContainText("This is the right amount.");
+  await page.keyboard.up("Space");
+  await expect(talk).toContainText("It was the right length");
+});
+
+test("saying nothing in the lift is allowed", async ({ page }) => {
+  const talk = await meet(page, 2, "lift");
+  await page.clock.runFor(17_000);
+  await expect(talk).toContainText("This was nice");
 });

@@ -2,7 +2,7 @@
 // ask for things, and the answers change their mood, skill and time away.
 // Nobody is ever fired, and a neglected team only slows down.
 
-import { NAMES, PRAISE, PROBLEMS, TIME_OFF, TIME_RESULTS, UNFAIR } from "../data/requests";
+import { NAMES, PROBLEMS, RATINGS, TIME_OFF, TIME_RESULTS } from "../data/requests";
 import type { Node } from "./pipeline";
 import { KINDS, MAX_LEVEL, type Kind } from "./scripts";
 
@@ -33,7 +33,7 @@ export type Person = {
 export type Request =
   | { kind: "time"; from: string; text: number; days: number }
   | { kind: "problem"; from: string; other: string; text: number }
-  | { kind: "rating"; from: string; own: number; others: number };
+  | { kind: "rating"; from: string; own: number; others: number; text?: number }; // no text in older saves
 
 // From Sr. Manager up, a policy gives one kind of request the same answer
 // every time. `null` means nobody has written it.
@@ -170,7 +170,7 @@ export class Team {
     const roll = this.random();
     if (roll < 0.3 && person.worked >= REVIEW_AFTER && rated.length > 0) {
       const average = Math.round(rated.reduce((sum, p) => sum + this.score(p), 0) / rated.length);
-      this.requests.push({ kind: "rating", from, own: this.score(person), others: average });
+      this.requests.push({ kind: "rating", from, own: this.score(person), others: average, text: this.pick([...RATINGS.keys()]) });
     } else if (roll < 0.65) {
       this.requests.push({ kind: "problem", from, other: this.pick(others).name, text: this.pick([...PROBLEMS.keys()]) });
     } else {
@@ -191,9 +191,9 @@ export class Team {
     }
     if (request.kind === "rating") {
       return {
-        title: "Performance",
-        text: `${name} makes a Script ${request.own}% faster. The others average ${request.others}%. How does ${name} compare? Within ${SAME} points is about the same.`,
-        options: ["More than most", "About the same", "Less than most"],
+        title: `Rating. Within ${SAME} is the same`,
+        text: `${fill(RATINGS[request.text ?? 0].text, { name })} ${name} helps by ${request.own}%, and the others by ${request.others}%.`,
+        options: RATINGS[request.text ?? 0].options,
       };
     }
     const problem = PROBLEMS[request.text];
@@ -222,11 +222,11 @@ export class Team {
       person.worked = person.helped = 0;
       if (option !== right) {
         this.cheer(person, -0.25);
-        return fill(UNFAIR, words);
+        return fill(RATINGS[request.text ?? 0].wrong, words);
       }
       person.skill = Math.min(MAX_LEVEL, person.skill + 1);
       this.cheer(person, 0.1);
-      return fill(PRAISE, words);
+      return fill(RATINGS[request.text ?? 0].right, words);
     }
     words.other = request.other;
     const choice = PROBLEMS[request.text].choices[option];
@@ -261,6 +261,6 @@ export function isTeam(data: any): data is SavedTeam {
     data.requests.every((r: any) => names.has(r?.from) && (
       (r.kind === "time" && r.text in TIME_OFF && isAmount(r.days)) ||
       (r.kind === "problem" && r.text in PROBLEMS && names.has(r.other)) ||
-      (r.kind === "rating" && isAmount(r.own) && isAmount(r.others))))
+      (r.kind === "rating" && isAmount(r.own) && isAmount(r.others) && (r.text === undefined || r.text in RATINGS))))
   );
 }

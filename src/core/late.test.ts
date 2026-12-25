@@ -113,7 +113,7 @@ it("saves and loads all of it", () => {
   game.hirePlanner();
   game.research(TECHS[0]);
   game.market!.buyer = 2;
-  game.talks = [0, 2];
+  game.talks = { hello: 0, card: 2 };
   for (let i = 0; i < 100; i++) game.tick(1);
   const loaded = again(game);
   expect(loaded.save(0)).toEqual(game.save(0));
@@ -149,8 +149,8 @@ it("sends visitors one at a time, who wait and remember", () => {
     game.reply(1);
   }
   expect(met).toEqual(TALKS.filter((t) => t.rank <= game.rank).slice(0, met.length).map((t) => t.id));
-  const again = TALKS.findIndex((t) => t.id === "again");
-  const { says } = TALKS[again];
+  const again = met.indexOf("again");
+  const { says } = TALKS.find((t) => t.id === "again")!;
   expect(said[again]).toBe(typeof says === "string" ? says : says.lines[1]);
 });
 
@@ -168,4 +168,10 @@ it("makes a sample office that works at every rank", () => {
     expect(game.rank).toBe(rank);
     if (rank > 0) expect(game.board.rate().credits).toBeGreaterThan(0);
   });
+});
+
+it("keeps what was said in saves from before talks had names", () => {
+  const game = again(at(2), (data) => (data.talks = [2, 0, 1]));
+  expect(game.talks).toEqual({ hello: 2, card: 0, weekend: 1 });
+  expect(game.line(TALKS.find((t) => t.id === "again")!)).toContain("silence");
 });

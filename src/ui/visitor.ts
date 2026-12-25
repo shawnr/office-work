@@ -3,6 +3,7 @@
 
 import type { Game } from "../core/game";
 import { WAITING } from "../data/talk";
+import { perform } from "./acts";
 import { wordGlyph } from "./glyph";
 
 const PATIENCE = 40; // seconds before they do something else
@@ -12,23 +13,38 @@ export function mountVisitor(button: HTMLButtonElement, game: Game, onChange: ()
   dialog.className = "talk";
   document.querySelector("#app")!.append(dialog);
   let shown = "";
+  let leave = () => {}; // stops an act that is still going
+  // Closing early means they are still standing there.
+  dialog.addEventListener("close", () => leave());
 
   button.addEventListener("click", () => {
     const visitor = game.visitor;
     if (!visitor) return;
-    const { who, replies } = visitor.talk;
-    dialog.innerHTML = `<div data-dialog-glyph>${wordGlyph(who)}</div><h2>${who}</h2><p></p>
-      <div class="answers">${replies.map(([reply]) => `<button type="button">${reply}</button>`).join("")}</div>`;
+    const { talk } = visitor;
+    const { who, replies, act, start } = talk;
+    dialog.innerHTML = `<div data-dialog-glyph>${wordGlyph(who)}</div><h2>${act === "name" ? "?" : who}</h2><p></p>
+      <div class="act"></div>
+      <div class="answers">${(act ? [start!] : replies.map(([reply]) => reply)).map((text) => `<button type="button">${text}</button>`).join("")}</div>`;
+    if (act === "name") dialog.querySelector("[data-dialog-glyph]")!.innerHTML = "";
     const text = dialog.querySelector("p")!;
     text.textContent = game.line(visitor.talk);
     const answers = dialog.querySelector<HTMLElement>(".answers")!;
-    answers.querySelectorAll("button").forEach((answer, i) => answer.addEventListener("click", () => {
-      text.textContent = game.reply(i);
+    const stage = dialog.querySelector<HTMLElement>(".act")!;
+    const finish = (choice: number) => {
+      text.textContent = game.reply(choice);
+      text.hidden = answers.hidden = false;
+      stage.replaceChildren();
+      dialog.querySelector("h2")!.textContent = who;
       answers.innerHTML = `<button type="button">Back to work</button>`;
       const back = answers.querySelector("button")!;
       back.addEventListener("click", () => dialog.close());
       back.focus();
       onChange();
+    };
+    answers.querySelectorAll("button").forEach((answer, i) => answer.addEventListener("click", () => {
+      if (!act) return finish(i);
+      text.hidden = answers.hidden = true;
+      leave = perform(stage, talk, finish);
     }));
     dialog.showModal();
   });
