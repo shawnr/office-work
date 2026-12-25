@@ -352,10 +352,21 @@ describe("arrivals", () => {
     }
     expect(new Set(seen).size).toBe(30);
     expect(Math.max(...seen)).toBeLessThan(30);
-    expect(Math.min(...seen.slice(0, 13))).toBeGreaterThanOrEqual(12);
+    expect(Math.min(...seen.slice(0, 7))).toBeGreaterThanOrEqual(12);
     r.arrived = 40;
     r.answer(r.target, 0);
     expect(r.asset).toBeGreaterThanOrEqual(30);
+  });
+
+  it("changes kind from one new item to the next while it can", () => {
+    const questions = Array.from({ length: 18 }, () => [{ ask: "?", options: ["a", "b", "c"], answer: 0 } as Question]);
+    const kinds = questions.map((_, i) => (i < 6 ? "sent" : "moving")); // all of one kind first
+    const r = new Review(Math.random, questions, questions.map(() => 0), 18, kinds);
+    for (let i = 0; i < 6; i++) {
+      const last = kinds[r.asset];
+      r.answer(r.target, 0);
+      expect(kinds[r.asset]).not.toBe(last);
+    }
   });
 });
 

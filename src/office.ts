@@ -123,6 +123,7 @@ const items = new Review(
   broadcasts.map((b) => b.questions),
   broadcasts.map((b) => game.answered[b.id] ?? 0),
   arrived(broadcasts, game.merit),
+  broadcasts.map((b) => b.kind),
 );
 const review = mountReview(
   find("#review"),

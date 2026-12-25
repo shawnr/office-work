@@ -15,7 +15,7 @@ export type Question = {
 export type Mark = [x: number, y: number];
 export type Answer = "unclear" | "wrong" | "right";
 
-const NEXT_UP = 6; // a new item is drawn from this many that are waiting
+const NEXT_UP = 12; // a new item is drawn from this many that are waiting
 const LATEST = 18; // how many of the most recent arrivals go before older ones
 
 export class Review {
@@ -33,6 +33,7 @@ export class Review {
     private questions: Question[][],
     readonly times: number[] = questions.map(() => 0),
     arrived = questions.length,
+    private kinds: string[] = [], // what each item is, so the same kind doesn't come twice in a row
   ) {
     this.arrived = arrived;
     this.next(0);
@@ -44,12 +45,17 @@ export class Review {
 
   // New items come first: the latest arrivals in order, slightly shuffled, then
   // older ones that were missed. When there are none, everything that has
-  // arrived comes round again in a random order.
+  // arrived comes round again in a random order. New items change kind each time
+  // when they can.
   private choose(): number {
     const latest = Math.max(0, this.arrived - LATEST);
     const order = Array.from({ length: this.arrived }, (_, i) => (i < this.arrived - latest ? latest + i : this.arrived - 1 - i));
     const fresh = order.filter((i) => this.times[i] === 0 && i !== this.asset).slice(0, NEXT_UP);
-    if (fresh.length > 0) return fresh[this.pick(fresh.length)];
+    if (fresh.length > 0) {
+      const change = fresh.filter((i) => this.kinds[i] !== this.kinds[this.asset]);
+      const from = change.length > 0 ? change : fresh;
+      return from[this.pick(from.length)];
+    }
     if (this.bag.length === 0) {
       this.bag = Array.from({ length: this.arrived }, (_, i) => i);
       for (let i = this.bag.length - 1; i > 0; i--) {
