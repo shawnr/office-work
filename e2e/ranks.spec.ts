@@ -126,3 +126,16 @@ test("a promotion fits the screen", async ({ page }) => {
   expect(right).toBeLessThanOrEqual(width);
   expect(Math.abs((left + right) / 2 - width / 2)).toBeLessThan(2);
 });
+
+test("every view works with the phone on its side", async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 360 });
+  await startAt(page, SVP);
+  await closeDialogs(page);
+  for (const view of ["Review", "People", "Projects", "Market", "Research", "Scripts"]) {
+    await page.getByRole("navigation").getByRole("button", { name: view }).click();
+    await expect(page.getByRole("region", { name: view })).toBeInViewport();
+    expect(await page.evaluate(() => [
+      document.documentElement.scrollWidth <= innerWidth, document.documentElement.scrollHeight <= innerHeight,
+    ]), view).toEqual([true, true]);
+  }
+});

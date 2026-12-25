@@ -297,6 +297,34 @@ export const TALKS: Talk[] = [
       ["Turn around", "There is nobody there. There is a chair, and it is warm."],
     ],
   },
+  // After the ending. The office is quieter.
+  {
+    id: "window", rank: 11, who: "Halm",
+    says: "Six of us stand at the window now, in turns. Nobody has said what we are looking for.",
+    replies: [
+      ["I will take a turn", "Halm has kept a place for you. It is warm."],
+      ["Is there anything?", "\"No,\" says Halm. \"But it is very clear tonight.\""],
+      ["Come away from there", "Halm comes away. After a while Halm goes back."],
+    ],
+  },
+  {
+    id: "fine", rank: 11, who: "Bevin",
+    says: "I still say \"How are you?\" to the screen in the mornings. I wait, now.",
+    replies: [
+      ["What does it say?", "\"Nothing,\" says Bevin. \"I tell it that I am fine too.\""],
+      ["May I try?", "You say it together. You both wait. It is not awkward at all."],
+      ["You can stop", "Bevin nods, and says it more quietly."],
+    ],
+  },
+  {
+    id: "postcard", rank: 11, who: "Dorrit",
+    says: "A card has come from Dorrit. It says: I sat down. It is a good view. There is a chair behind me, for you.",
+    replies: [
+      ["Pin it up", "It is on the wall, between the teeth and the hats."],
+      ["Write back", "You write \"You too.\" You are upset about it all afternoon."],
+      ["Look behind you", "Your chair is still there. So is the one behind it."],
+    ],
+  },
 ];
 
 // What the visitor does while they wait. They never leave.
