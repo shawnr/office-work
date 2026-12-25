@@ -36,6 +36,9 @@ function areNodes(nodes: unknown): nodes is SavedNode[] {
   );
 }
 
+const FIRST_TALKS = ("hello card weekend again hands tall chair cake look mothers joke half outside howareyou laugh "
+  + "handsagain wages letter tired goodbye").split(" ");
+
 // Returns undefined when there is no save, or it can't be read.
 export function load(store: Store): Saved | undefined {
   try {
@@ -50,9 +53,11 @@ export function load(store: Store): Saved | undefined {
         if (isProjects(data.projects)) saved.projects = data.projects;
         if (isMarket(data.market)) saved.market = data.market;
         if (Array.isArray(data.techs)) saved.techs = data.techs.filter((id: unknown) => TECHS.some((t) => t.id === id));
-        if (Array.isArray(data.talks) && data.talks.length <= TALKS.length && data.talks.every((t: unknown) => [0, 1, 2].includes(t as number))) {
-          saved.talks = data.talks;
-        }
+        // The first saves with talks kept only the answers, in this order.
+        const talks = Array.isArray(data.talks)
+          ? Object.fromEntries(data.talks.map((t: unknown, i: number) => [FIRST_TALKS[i], t]))
+          : data.talks;
+        if (talks) saved.talks = Object.fromEntries(TALKS.filter((t) => [0, 1, 2].includes(talks[t.id])).map((t) => [t.id, talks[t.id]]));
         if ([0, 1, 2].includes(data.ended)) saved.ended = data.ended;
         if (isCounts(answered)) saved.answered = answered;
         if (data.roomy === true) saved.roomy = true;

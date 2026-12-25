@@ -19,12 +19,21 @@ export function mountMarket(root: HTMLElement, game: Game, say: (text: string) =
   const buttons = [...root.querySelectorAll<HTMLButtonElement>(".buyers button")];
   const wants = root.querySelector<HTMLElement>("[data-wants]")!;
 
-  buttons.forEach((button, i) => button.addEventListener("click", () => {
+  function choose(i: number) {
     if (game.has("broker")) return say("The broker would rather do this alone.");
     game.market!.buyer = i;
     say(`Everything now goes to ${BUYERS[i].name}.`);
     onChange();
-  }));
+  }
+  buttons.forEach((button, i) => button.addEventListener("click", () => choose(i)));
+  // The shape itself can be pressed too.
+  canvas.addEventListener("click", (event) => {
+    const box = canvas.getBoundingClientRect();
+    const x = event.clientX - box.left - box.width / 2;
+    const y = event.clientY - box.top - box.height / 2;
+    const near = ANGLES.map((arm) => x * Math.cos(arm) + y * Math.sin(arm));
+    choose(near.indexOf(Math.max(...near)));
+  });
 
   function reach(prices: number[], angle: number): number {
     return 0.3 + ANGLES.reduce((sum, arm, i) => sum + prices[i] * Math.max(0, Math.cos(angle - arm)) ** 2.4, 0);
@@ -38,7 +47,7 @@ export function mountMarket(root: HTMLElement, game: Game, say: (text: string) =
     const styles = getComputedStyle(canvas);
     const signal = styles.getPropertyValue("--signal");
     const prices = [0, 1, 2].map((i) => market.price(i));
-    const unit = size * 0.2;
+    const unit = size * 0.24;
     pen.clearRect(0, 0, size, size);
 
     const trace = (at: number[], grow: number) => {

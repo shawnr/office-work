@@ -182,8 +182,67 @@ export const PROBLEMS: Problem[] = [
   },
 ];
 
-export const PRAISE = "Correct. {name} read the rating twice and is working harder.";
-export const UNFAIR = "The figures did not say that. {name} has seen the figures.";
+// Ways to be rated. The options always run from more than most, through about
+// the same, to less than most. The figures are added after `text`.
+export type Rating = { text: string; options: [string, string, string]; right: string; wrong: string };
+export const RATINGS: Rating[] = [
+  {
+    text: "{name} would like to hear it to the face.",
+    options: ["You are above us", "You are with us", "You are below us"],
+    right: "{name} thanked your mouth, and is working harder.",
+    wrong: "{name} has seen the figures. {name} looked at your mouth when you said it.",
+  },
+  {
+    text: "{name} has brought a mother to the rating. She has a notebook.",
+    options: ["Nod at the mother", "Shrug at the mother", "Shake your head at her"],
+    right: "She wrote it down and underlined it. {name} is working harder.",
+    wrong: "She has asked for the name of your mother.",
+  },
+  {
+    text: "{name} would prefer it as a gesture.",
+    options: ["Arms up", "Arms out", "Arms down"],
+    right: "{name} did it back to you. You both held it for a moment. {name} is working harder.",
+    wrong: "{name} says that means something else at home.",
+  },
+  {
+    text: "{name} has closed both eyes and is holding out a hand.",
+    options: ["Give a large stone", "Give a middle stone", "Give a small stone"],
+    right: "{name} knew from the weight. {name} is working harder.",
+    wrong: "{name} has weighed it, and would like you to weigh it too.",
+  },
+  {
+    text: "{name} says there is no need to be kind, and is already crying.",
+    options: ["Say it was good", "Say it was fine", "Say it was poor"],
+    right: "It made no difference to the crying. {name} is working harder.",
+    wrong: "{name} stopped crying at once. This is worse.",
+  },
+  {
+    text: "{name} has written the rating for you, and left one word blank.",
+    options: ["Write \"more\"", "Write \"same\"", "Write \"less\""],
+    right: "{name} read it out as if for the first time, and is working harder.",
+    wrong: "{name} has corrected it in front of you, slowly.",
+  },
+];
+
+// What everyone hears when a policy is read aloud, by kind and answer.
+export const POLICIES: Record<"time" | "problem" | "rating", [string, string, string]> = {
+  time: [
+    "\"You may all go when you like.\" There was a noise. It was the chairs.",
+    "\"You may have half.\" Somebody has asked which half.",
+    "\"Nobody may leave.\" Everyone looked at the door, and then at you.",
+  ],
+  problem: [
+    "\"We will do the first thing we think of.\" They have started thinking of it.",
+    "\"We will do the second thing.\" Nobody will say what the first one was.",
+    "\"We will do the third thing.\" People are being careful to have three.",
+  ],
+  rating: [
+    "\"You are all better than each other.\" There was some clapping, and then some counting.",
+    "\"You are all the same.\" They have begun to dress alike.",
+    "\"You are all worse than each other.\" It is quiet. Someone said thank you.",
+  ],
+};
+
 export const TIME_RESULTS = [
   "{name} has left for {days} days.",
   "{name} has left for {days} days and will bring half of a gift.",

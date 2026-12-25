@@ -7,8 +7,14 @@ export type Talk = {
   rank: number;
   who: string;
   says: string | { recall: string; lines: [string, string, string] };
-  replies: [reply: string, result: string][]; // always three
+  // Always three. For an act these are the three ways it can go.
+  replies: [reply: string, result: string][];
+  act?: Act;
+  start?: string; // the button that begins an act
 };
+
+// Things to do with a colleague, played in `src/ui/acts.ts`.
+export type Act = "corridor" | "lift" | "name" | "shake" | "clap" | "photo";
 
 export const TALKS: Talk[] = [
   {
@@ -30,12 +36,30 @@ export const TALKS: Talk[] = [
     ],
   },
   {
+    id: "corridor", rank: 1, who: "Dorrit", act: "corridor", start: "Keep walking",
+    says: "Dorrit is coming down the corridor. It is a narrow corridor. You have both been seen.",
+    replies: [
+      ["changed sides", "Dorrit turns around and walks in front of you, all the way back, so that it can end."],
+      ["tried everything", "You passed in the end. You touched. Neither of you will report it."],
+      ["held still", "Dorrit is still there. You have agreed to use the corridor on different days."],
+    ],
+  },
+  {
     id: "weekend", rank: 2, who: "Bevin",
     says: "Good morning. Did you have a weekend?",
     replies: [
       ["Yes", "Bevin asks where you put it."],
       ["No", "Bevin says there will be others."],
       ["Did you?", "Bevin was not ready for that, and has to sit down."],
+    ],
+  },
+  {
+    id: "lift", rank: 2, who: "Halm", act: "lift", start: "Get in",
+    says: "You and Halm are getting into the lift. It is six floors. Halm has already said hello to you today.",
+    replies: [
+      ["said nothing", "\"This was nice,\" says Halm, to the floor."],
+      ["said well", "\"Well,\" says Halm. You both hold on to the rail until it is over."],
+      ["said weather", "There is no weather in the lift. Halm looks up to check."],
     ],
   },
   {
@@ -61,6 +85,15 @@ export const TALKS: Talk[] = [
       ["Shake it", "It goes on too long. You both know. Nobody stops."],
       ["Offer an elbow", "Halm holds your elbow and thanks you for your trust."],
       ["Wave", "Halm waves back, from very close."],
+    ],
+  },
+  {
+    id: "name", rank: 3, who: "Bevin", act: "name", start: "Look at the badge",
+    says: "Somebody has greeted you by your full name. They are waiting for you to do the same. There is a badge.",
+    replies: [
+      ["right", "Bevin is so moved that Bevin has to leave the room."],
+      ["wrong", "\"Yes,\" says Bevin, after a while. Bevin will answer to that now."],
+      ["gave up", "\"It is Bevin,\" says Bevin. \"We shared a tent.\""],
     ],
   },
   {
@@ -91,6 +124,15 @@ export const TALKS: Talk[] = [
     ],
   },
   {
+    id: "shake", rank: 4, who: "Halm", act: "shake", start: "Take the hand",
+    says: "Halm has been practicing, and is holding out a hand. It is warm and there is a lot of it.",
+    replies: [
+      ["let go early", "You let go first. Halm is still shaking, but alone."],
+      ["just right", "It was the right length. Halm asks if you could do it again, but you both know you could not."],
+      ["held on", "You have been relieved by the next shift. Halm says it was the longest anyone has stayed."],
+    ],
+  },
+  {
     id: "look", rank: 5, who: "Bevin",
     says: "You are important now. Should I still look at you when you speak?",
     replies: [
@@ -106,6 +148,15 @@ export const TALKS: Talk[] = [
       ["I would be honored", "Dorrit will bring a smaller chair."],
       ["I can bend", "Dorrit cries a little. It is the good kind."],
       ["Tell them the truth", "They have asked if there is a different one of you."],
+    ],
+  },
+  {
+    id: "clap", rank: 5, who: "Bevin", act: "clap", start: "Join in",
+    says: "Somebody has finished speaking, and everyone is clapping. Nobody has said how it ends.",
+    replies: [
+      ["stopped first", "You stopped first. Everyone saw. The speaker has started again from the beginning."],
+      ["stopped among them", "You stopped in the middle, where nobody could be blamed. Bevin gives you a small nod."],
+      ["stopped last", "You were the last. The speaker has thanked you by name and would like to see you after."],
     ],
   },
   {
@@ -134,6 +185,15 @@ export const TALKS: Talk[] = [
     ],
   },
   {
+    id: "photo", rank: 6, who: "Dorrit", act: "photo", start: "Pick up the camera",
+    says: "We are having a picture made of all of us. Everybody has to be open at the same time. It has never happened.",
+    replies: [
+      ["all open", "All six are open. Dorrit has asked for it to be larger than the wall."],
+      ["some closed", "It is a good one of the others. Someone has been asked to stand behind the plant next time."],
+      ["mostly closed", "It is mostly the insides of people. It has been sent to everyone."],
+    ],
+  },
+  {
     id: "outside", rank: 7, who: "Dorrit",
     says: "I saw you outside of work. I did not know what to do, so I lay down.",
     replies: [
@@ -158,6 +218,15 @@ export const TALKS: Talk[] = [
       ["That is right", "Bevin leaves it on for the rest of the day."],
       ["Fewer teeth", "Bevin removes some. You look at the floor."],
       ["Use the eyes too", "Please do not ask Bevin to do that again."],
+    ],
+  },
+  {
+    id: "liftagain", rank: 8, who: "Halm", act: "lift", start: "Get in",
+    says: "It is Halm, and it is the lift. You are more important than Halm now, and there is the same amount of room.",
+    replies: [
+      ["said nothing", "Halm got out one floor early, and you heard Halm running up the stairs."],
+      ["said well", "\"Well, well,\" says Halm, who has been practicing since last time."],
+      ["said weather", "Halm has brought a picture of some weather. You look at it together."],
     ],
   },
   {
@@ -192,6 +261,15 @@ export const TALKS: Talk[] = [
       ["Write back", "You breathe into an envelope. It takes four tries."],
       ["Frame it", "It is by the door. It is warm there now."],
       ["Play it again", "It is faster the second time."],
+    ],
+  },
+  {
+    id: "shakeagain", rank: 9, who: "Bevin", act: "shake", start: "Take the hand",
+    says: "Bevin has seen what you and Halm did with your hands, and has washed.",
+    replies: [
+      ["let go early", "\"I see,\" says Bevin, and puts the hand away."],
+      ["just right", "Bevin counts it, and it comes out even. Bevin has told everyone the number."],
+      ["held on", "Bevin has fallen asleep standing up. It would be rude to move."],
     ],
   },
   {
