@@ -3,10 +3,9 @@
 
 import { RANKS } from "../src/core/career";
 import { SPOILERS } from "../src/data/spoilers";
-import { closeDialogs, expect, startAt, test } from "./player";
+import { closeDialogs, expect, expectFits, startAt, test } from "./player";
 
-const CTO = RANKS.findIndex((rank) => rank.title === "CTO"); // the reveal, once it exists
-const SMALLEST_TARGET = 24; // pixels each way, the WCAG 2.2 AA minimum
+const CTO = RANKS.findIndex((rank) => rank.title === "CTO"); // the reveal
 
 for (const [rank, { title }] of RANKS.entries()) {
   test(`${title} screens fit and keep the secret`, async ({ page }, info) => {
@@ -24,33 +23,9 @@ for (const [rank, { title }] of RANKS.entries()) {
         fullPage: true,
       });
 
-      const found = await page.evaluate((smallest) => {
-        const buttons = [...document.querySelectorAll<HTMLElement>("button, [role=slider]")].filter((b) => b.checkVisibility());
-        // A row that slides sideways may hold buttons that are off to one side.
-        const slides = (b: HTMLElement) => {
-          for (let e = b.parentElement; e && e !== document.body; e = e.parentElement) {
-            if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth) return true;
-          }
-          return false;
-        };
-        const name = (b: HTMLElement) => b.getAttribute("aria-label") || b.innerText;
-        return {
-          sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-          // The board can be dragged and the shop slides, so those may run past the edge.
-          outside: buttons.filter((b) => !b.closest(".board, .shop")).filter((b) => {
-            const box = b.getBoundingClientRect();
-            return (box.left < -1 || box.right > innerWidth + 1) && !slides(b);
-          }).map(name),
-          tiny: buttons.filter((b) => {
-            const box = b.getBoundingClientRect();
-            return box.width < smallest || box.height < smallest;
-          }).map(name),
-          unnamed: buttons.filter((b) => !name(b).trim()).map((b) => b.outerHTML),
-        };
-      }, SMALLEST_TARGET);
-      expect(found, view).toEqual({ sideways: false, outside: [], tiny: [], unnamed: [] });
+      await expectFits(page, view);
 
-      if (CTO < 0 || rank < CTO) {
+      if (rank < CTO) {
         const words = await page.evaluate(() => [
           document.title,
           ...[...document.querySelectorAll("meta")].map((m) => m.content),

@@ -1,10 +1,25 @@
 // The work of the later ranks, and the way from the office to the ending.
 
-import { CTO, DIRECTOR, RANKS, SR_MANAGER, SVP, VP } from "../src/core/career";
-import { TECHS } from "../src/data/projects";
+import { CTO, DIRECTOR, MANAGER, RANKS, SR_DIRECTOR, SR_MANAGER, SVP, VP } from "../src/core/career";
+import { RULES, TECHS } from "../src/data/projects";
 import { closeDialogs, expect, openView, startAt, test } from "./player";
 
 const message = "#message";
+
+test("a Manager answers what people ask for", async ({ page }) => {
+  await page.clock.install();
+  await startAt(page, MANAGER);
+  await closeDialogs(page);
+  await openView(page, "People");
+  for (let i = 0; i < 4; i++) await page.clock.fastForward(4000);
+  await page.clock.runFor(1000);
+  const people = page.getByRole("region", { name: "People" });
+  const choices = people.locator(".request").getByRole("button");
+  await expect(choices).toHaveCount(3);
+  await page.keyboard.press("2");
+  await page.clock.runFor(1000);
+  await expect(people).toContainText("Nobody needs you right now");
+});
 
 test("a Sr. Manager writes a policy", async ({ page }) => {
   await startAt(page, SR_MANAGER);
@@ -26,6 +41,17 @@ test("a Director puts a project first", async ({ page }) => {
   await expect(projects.first()).toContainText(name);
 });
 
+test("a Sr. Director hires a planner and gives it a rule", async ({ page }) => {
+  await startAt(page, SR_DIRECTOR);
+  await openView(page, "Projects");
+  const planner = page.getByRole("group", { name: "Planner" });
+  await planner.getByRole("button", { name: /Hire a planner/ }).click();
+  await expect(planner.getByRole("button", { name: RULES[0] })).toHaveAttribute("aria-pressed", "true");
+  const largest = planner.getByRole("button", { name: "Largest first" });
+  await largest.click();
+  await expect(largest).toHaveAttribute("aria-pressed", "true");
+});
+
 test("a VP chooses who to sell to", async ({ page }) => {
   await startAt(page, VP);
   await openView(page, "Market");
@@ -33,6 +59,23 @@ test("a VP chooses who to sell to", async ({ page }) => {
   await lonely.click();
   await expect(lonely).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(message)).toContainText("The Lonely");
+});
+
+test("an SVP turns on new technology, and the last waits for the others", async ({ page }) => {
+  await startAt(page, SVP, { credits: 1e7 });
+  await openView(page, "Research");
+  await page.getByRole("button", { name: /A way to go there/ }).click();
+  await expect(page.getByText("It needs all the others first.")).toBeVisible();
+  await page.getByRole("button", { name: /Turn it on/ }).click({ force: true });
+  await expect(page.locator(message)).toContainText("waiting for the others");
+
+  const broker = page.getByRole("button", { name: /A broker/ });
+  await broker.click();
+  await page.getByRole("button", { name: /Turn it on/ }).click();
+  await expect(broker).toContainText("On");
+  await openView(page, "Market");
+  await page.getByRole("button", { name: /The Lonely/ }).click();
+  await expect(page.locator(message)).toContainText("The broker would rather do this alone");
 });
 
 test("the last technology leads to the ending", async ({ page }) => {

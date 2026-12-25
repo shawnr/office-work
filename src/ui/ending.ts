@@ -158,11 +158,13 @@ export async function play(saved?: Saved): Promise<number> {
 
   progress = 1;
   const films = new Map([...broadcasts, ...ARRIVAL.map((b) => b.item)].map((b) => [b.source, b]));
-  const list = [...films.values()].sort((a, b) => a.year - b.year)
-    .map((b) => `<li><a href="${b.source}" target="_blank" rel="noreferrer">${b.title}</a>, ${b.year}</li>`);
+  const inOrder = [...films.values()].sort((a, b) => a.year - b.year);
+  words.first = inOrder[0].year;
+  words.last = inOrder.at(-1)!.year;
+  const list = inOrder.map((b) => `<li><a href="${b.source}" target="_blank" rel="noreferrer">${b.title}</a>, ${b.year}</li>`);
   await panel(`
     <h2 class="closing">${fill(ARRIVAL.at(-1)!.replies[choice])}</h2>
-    <p>${THANKS}</p>
+    <p>${fill(THANKS)}</p>
     <ul>${list.join("")}</ul>`, "Return to your desk");
   return choice;
 }
