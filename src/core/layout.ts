@@ -5,8 +5,11 @@ import type { Node } from "./pipeline";
 
 export const BOARD_SIZE = 1600;
 export const SPACING = 150;
-const ZIG = 78; // single Scripts in a row step from side to side, which keeps chains short
+const ZIG = 78; // Scripts in a chain step from side to side, which keeps it short and its links apart
 const ZIG_STEP = 96;
+const LANE_ZIG = 46; // the same for chains side by side
+const LANE_STEP = 124;
+const LANE_GAP = 190;
 
 type Place = { x: number; y: number };
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
@@ -37,9 +40,12 @@ export function tidy(nodes: Node[], tall: boolean) {
   const loose = nodes.filter((node) => !depth.has(node.id));
   for (let i = 0; i < loose.length; i += tall ? 3 : 6) rows.push(loose.slice(i, i + (tall ? 3 : 6)));
 
-  const single = (r: number) => rows[r]?.length === 1;
+  // How far a row steps aside, and how far it is from the one before.
+  const alike = (r: number) => rows[r]?.length === rows[r - 1]?.length && rows[r].length <= 6 && depth.has(rows[r][0].id);
+  const zigs = (r: number) => alike(r) || (rows[r + 1] !== undefined && alike(r + 1));
+  const lone = (r: number) => rows[r].length === 1;
   const alongs = [0];
-  for (let r = 1; r < rows.length; r++) alongs.push(alongs[r - 1] + (single(r) && single(r - 1) ? ZIG_STEP : SPACING));
+  for (let r = 1; r < rows.length; r++) alongs.push(alongs[r - 1] + (alike(r) ? (lone(r) ? ZIG_STEP : LANE_STEP) : SPACING));
   const length = alongs[rows.length - 1];
   const scale = Math.min(1, BOARD_SIZE / Math.max(1, length)) / BOARD_SIZE;
   // Follow the order of whatever feeds each Script, so links cross less.
@@ -50,9 +56,9 @@ export function tidy(nodes: Node[], tall: boolean) {
       return from.length ? from.reduce((sum, n) => sum + order.get(n.id)!, 0) / from.length : 0;
     };
     const sorted = r === 0 ? row : row.map((node) => ({ node, at: pull(node) })).sort((a, b) => a.at - b.at).map((p) => p.node);
-    const gap = Math.min(SPACING / BOARD_SIZE, 1 / Math.max(1, sorted.length - 1));
+    const gap = Math.min((zigs(r) ? LANE_GAP : SPACING) / BOARD_SIZE, 1 / Math.max(1, sorted.length - 1));
     sorted.forEach((node, i) => {
-      const zig = single(r) && (single(r - 1) || single(r + 1)) ? ((r % 2 ? 1 : -1) * ZIG) / BOARD_SIZE : 0;
+      const zig = zigs(r) ? ((r % 2 ? 1 : -1) * (lone(r) ? ZIG : LANE_ZIG)) / BOARD_SIZE : 0;
       const across = clamp(0.5 + (i - (sorted.length - 1) / 2) * gap + zig);
       const along = clamp(0.5 + (alongs[r] - length / 2) * scale);
       order.set(node.id, across);

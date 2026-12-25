@@ -103,7 +103,12 @@ export function mountBoard(
     camera.y = Math.min(bottom + CONTROLS / camera.zoom, Math.max(top, camera.y));
   }
 
+  // Until the player moves the view, it keeps everything in sight as the board
+  // or the space for it changes.
+  let moved = false;
+  let fitted = "";
   function fit() {
+    moved = false;
     const { left, right, top, bottom } = bounds();
     camera.x = (left + right) / 2;
     camera.y = (top + bottom) / 2;
@@ -117,6 +122,7 @@ export function mountBoard(
 
   // Zooms while keeping the same bit of board under `at`.
   function zoomBy(factor: number, at: Point = { x: 0, y: 0 }) {
+    moved = true;
     const before = toBoard(at);
     camera.zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, camera.zoom * factor));
     const after = toBoard(at);
@@ -347,6 +353,7 @@ export function mountBoard(
     const after = fingers.size === 2 ? spread() : { ...now, size: 1 };
     camera.x -= (after.x - before.x) / camera.zoom;
     camera.y -= (after.y - before.y) / camera.zoom;
+    moved = true;
     if (fingers.size === 2) zoomBy(after.size / before.size, after);
     settle();
   });
@@ -357,6 +364,7 @@ export function mountBoard(
     event.preventDefault();
     if (event.ctrlKey || event.metaKey) zoomBy(Math.exp(-event.deltaY * 0.01), onScreen(event));
     else {
+      moved = true;
       camera.x += event.deltaX / camera.zoom;
       camera.y += event.deltaY / camera.zoom;
       settle();
@@ -502,7 +510,9 @@ export function mountBoard(
     const ink = styles.getPropertyValue("--ink");
     const signal = styles.getPropertyValue("--signal");
     const strands = ["--strand-1", "--strand-2", "--strand-3"].map((name) => styles.getPropertyValue(name));
-    if (camera.zoom === 0) fit();
+    const space = `${area.clientWidth},${area.clientHeight}`;
+    if (camera.zoom === 0 || (!moved && !whip && space !== fitted)) fit();
+    fitted = space;
     pen.clearRect(0, 0, area.clientWidth, area.clientHeight);
     pen.translate(area.clientWidth / 2, area.clientHeight / 2);
     pen.scale(camera.zoom, camera.zoom);
@@ -544,6 +554,9 @@ export function mountBoard(
         // Buds keep their size when the board is zoomed out, so they stay easy to hit.
         view.buds[output].style.transform = `translate(${bud.x}px, ${bud.y}px) scale(${Math.max(1, 0.7 / camera.zoom)})`;
         view.buds[output].classList.toggle("linked", out !== null);
+        // The name makes room for a bud that comes out beside it.
+        const beside = bud.y - at.y > 18 && Math.abs(bud.x - at.x) > 14;
+        if (output === 0) view.root.style.setProperty("--shy", beside ? `${-Math.sign(bud.x - at.x) * 30}px` : "0px");
         const pulling = whip?.from === node.id && whip.output === output;
         if (out === null || (pulling && whip!.dragging)) return;
         const path = curve(bud, place(game.board.get(out)!));

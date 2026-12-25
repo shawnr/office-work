@@ -4,6 +4,7 @@
 
 import type { Reviewing } from "../core/ending";
 import { hasPicture, type Broadcast } from "../data/broadcast";
+import { fly } from "./fly";
 import { numberGlyphs } from "./glyph";
 import "./media.css";
 import { drawCode, drawMarks, drawRecord, drawSent, drawVoice, markAt, type Frame } from "./media";
@@ -50,6 +51,7 @@ export function mountReview(
   let dial = 0;
   let shownAsset = -1;
   let shownAt = 0;
+  let turned = false; // until then the handle sways, to show that it moves
 
   const url = (b: Broadcast) => `${import.meta.env.BASE_URL}broadcasts/${b.file}`;
   const current = () => broadcasts[review.asset];
@@ -131,11 +133,13 @@ export function mountReview(
       return;
     }
     say(result === "right" ? "Filed. Thank you." : "That was not the expected answer. It has been noted.");
+    fly(canvas, result === "right");
     onAnswer(result === "right", id);
     showItem();
   }
 
   function turn(degrees: number) {
+    if (degrees !== 0) turned = true;
     dial = (((dial + degrees) % 360) + 360) % 360;
     refresh();
   }
@@ -307,6 +311,18 @@ export function mountReview(
       pen.lineWidth = long ? 4 : 2;
       pen.stroke();
     }
+
+    // The part to hold, on the same turn as the dial.
+    const sway = turned || still.matches ? 0 : Math.sin(performance.now() / 420) * 11;
+    const at = (dial + sway) * RAD - Math.PI / 2;
+    const out = lobe(at, radius * 1.13, 0.07, -Math.PI / 2);
+    pen.beginPath();
+    traceLobe(pen, centre + Math.cos(at) * out, centre + Math.sin(at) * out, size * 0.036, 0.12, at);
+    pen.fillStyle = clarity === 1 ? styles.getPropertyValue("--leaf") : signal;
+    pen.fill();
+    pen.strokeStyle = styles.getPropertyValue("--shell");
+    pen.lineWidth = 3;
+    pen.stroke();
   }
 
   // Where the background rings should be centred, in page pixels.

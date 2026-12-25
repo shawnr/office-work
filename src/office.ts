@@ -188,9 +188,11 @@ function drawHeader() {
   const climbed = game.rank === SVP ? game.techs.length / TECHS.length : rankProgress(game.merit);
   const progress = Math.floor(climbed * 72) / 72;
   const waiting = game.team?.requests.length ?? 0;
-  const key = [waiting, rank, amount(game.credits), progress, innerWidth, innerHeight, Math.round(centre.x), Math.round(centre.y), document.body.dataset.view].join();
+  const key = [game.filed + game.errors === 0, waiting, rank, amount(game.credits), progress, innerWidth, innerHeight, Math.round(centre.x), Math.round(centre.y), document.body.dataset.view].join();
   if (key === drawn) return;
   drawn = key;
+  // Nothing but the first item, until it has been answered.
+  document.body.classList.toggle("new", game.filed + game.errors === 0);
   document.body.classList.toggle("scripted", game.rank >= 1);
   for (const [name, at] of VIEWS) find<HTMLElement>(`nav [data-view=${name.toLowerCase()}]`).hidden = game.rank < at;
   find<HTMLElement>("nav").hidden = game.rank < 1;
