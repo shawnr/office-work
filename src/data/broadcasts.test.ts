@@ -5,6 +5,7 @@ import { SCRIPTS } from "../core/scripts";
 import { broadcasts } from "./broadcasts";
 import { BUYERS, PERK_WORDS, PROJECTS, RULES, TECHS } from "./projects";
 import { NAMES, PRAISE, PROBLEMS, TIME_OFF, TIME_RESULTS, UNFAIR } from "./requests";
+import { TALKS, WAITING } from "./talk";
 import { SPOILERS } from "./spoilers";
 
 it("has the files, sources and answers every item needs", () => {
@@ -30,6 +31,7 @@ it("does not give away the twist", () => {
     ...Object.values(SCRIPTS).flatMap((s) => [s.name, s.does]),
     ...PROJECTS.flatMap((p) => [p.name, p.result]), ...Object.values(PERK_WORDS), ...RULES,
     ...BUYERS.flatMap((b) => [b.name, b.wants]), ...TECHS.flatMap((t) => [t.name, t.does]),
+    ...TALKS.flatMap((t) => [...(typeof t.says === "string" ? [t.says] : t.says.lines), ...t.replies.flat()]), ...WAITING,
     ...NAMES, ...TIME_OFF, ...TIME_RESULTS, PRAISE, UNFAIR,
     ...PROBLEMS.flatMap((p) => [p.text, ...p.choices.flatMap((c) => [c.text, c.result])]),
   ];

@@ -1,6 +1,7 @@
 // Everything the player owns: credits, rank and the Script board.
 
 import { PERK_WORDS, PROJECTS, TECH_UNIT, TECHS, type Tech } from "../data/projects";
+import { TALKS, type Talk } from "../data/talk";
 import { CTO, DIRECTOR, MANAGER, RANKS, rankFor, unlockedKinds, VP } from "./career";
 import { tidy } from "./layout";
 import { Market, type SavedMarket } from "./market";
@@ -14,6 +15,7 @@ const LONG_AWAY_LIMIT = 24 * 60 * 60; // with a better jar
 const MAX_NODES = 36;
 const HIRE_COST = 500;
 export const POLICY_COST: Record<keyof Policies, number> = { time: 2500, problem: 4000, rating: 6000 };
+const VISIT_AFTER = 100; // seconds of peace between two visitors
 export const PLANNER_COST = 25_000;
 
 export type Saved = {
@@ -26,6 +28,7 @@ export type Saved = {
   projects?: SavedProjects; // from Director
   market?: SavedMarket; // from VP
   techs?: string[]; // from SVP
+  talks?: number[]; // what the player said to each visitor, in the order of TALKS
   ended?: number; // the last choice, once the ending has been played
   roomy?: boolean; // places are on the large board. Older saves are laid out again
   seen: number; // when the save was made, in milliseconds
@@ -43,6 +46,8 @@ export class Game {
   projects?: Projects;
   market?: Market;
   techs: string[] = [];
+  talks: number[] = [];
+  private peace = 0; // seconds since the last visitor
   ended?: number;
   onPromotion: (rank: number) => void = () => {};
   onNews: (text: string) => void = () => {}; // things that happen without the player
@@ -61,6 +66,7 @@ export class Game {
     if (this.rank >= DIRECTOR) this.projects = new Projects(this.random, saved?.projects);
     if (this.rank >= VP) this.market = new Market(saved?.market);
     this.techs = [...(saved?.techs ?? [])];
+    this.talks = [...(saved?.talks ?? [])];
     this.ended = saved?.ended;
     this.team?.seat(this.board.nodes);
     this.tune();
@@ -98,7 +104,28 @@ export class Game {
     else this.errors += 1;
   }
 
+  // Who is standing by the desk, if anyone, and for how long.
+  get visitor(): { talk: Talk; waited: number } | undefined {
+    const talk = TALKS[this.talks.length];
+    if (!talk || this.rank < talk.rank || this.peace < VISIT_AFTER) return undefined;
+    return { talk, waited: this.peace - VISIT_AFTER };
+  }
+
+  // Some visitors remember what the player said to them before.
+  line({ says }: Talk): string {
+    if (typeof says === "string") return says;
+    return says.lines[this.talks[TALKS.findIndex((t) => t.id === says.recall)]];
+  }
+
+  reply(choice: number): string {
+    const { talk } = this.visitor!;
+    this.talks.push(choice);
+    this.peace = 0;
+    return talk.replies[choice][1];
+  }
+
   tick(seconds: number) {
+    this.peace += seconds;
     const said = this.team?.tick(seconds, this.board.nodes);
     if (said) this.onNews(said);
     this.team?.seat(this.board.nodes);
@@ -261,11 +288,11 @@ export class Game {
   }
 
   save(now: number): Saved {
-    const { credits, merit, filed, errors, techs, ended } = this;
+    const { credits, merit, filed, errors, techs, talks, ended } = this;
     return {
       credits, merit, filed, errors, nodes: this.board.save(),
       team: this.team?.save(), projects: this.projects?.save(), market: this.market?.save(),
-      techs: [...techs], ended, roomy: true, seen: now,
+      techs: [...techs], talks: [...talks], ended, roomy: true, seen: now,
     };
   }
 }
