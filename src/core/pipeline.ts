@@ -22,6 +22,7 @@ export type Node = {
   total: number;
   moving: Moving[];
   turn: number; // which output Split uses next
+  boost: number; // speed from the person sitting with it, 1 without one
 };
 
 export type SavedNode = Pick<Node, "id" | "kind" | "level" | "x" | "y" | "outs">;
@@ -42,7 +43,7 @@ export class Pipeline {
     const full: Node = {
       ...node,
       outs: [...node.outs],
-      queue: [], busy: null, left: 0, total: 0, moving: [], turn: 0,
+      queue: [], busy: null, left: 0, total: 0, moving: [], turn: 0, boost: 1,
     };
     this.nodes.push(full);
     this.nextId = Math.max(this.nextId, node.id + 1);
@@ -147,7 +148,7 @@ export class Pipeline {
       const next = node.kind === "intake" ? this.newItem() : node.queue.shift();
       if (next) {
         node.busy = next;
-        node.total = node.left = (script.seconds * next.size) / speed(node.level);
+        node.total = node.left = (script.seconds * next.size) / (speed(node.level) * node.boost);
       }
     }
   }
@@ -174,6 +175,7 @@ export class Pipeline {
   // Long-run output per second, found by running a copy.
   rate(): Output {
     const copy = new Pipeline(this.save());
+    copy.nodes.forEach((node, i) => (node.boost = this.nodes[i].boost));
     copy.advance(120);
     const { credits, filed } = copy.advance(240);
     return { credits: credits / 240, filed: filed / 240 };

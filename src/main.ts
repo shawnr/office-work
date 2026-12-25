@@ -2,14 +2,16 @@ import "@fontsource-variable/museomoderno";
 import "@fontsource/kodchasan/500.css";
 import "@fontsource/kodchasan/700.css";
 import "./style.css";
-import { RANKS, rankProgress } from "./core/career";
+import { MANAGER, RANKS, rankProgress } from "./core/career";
 import { Game } from "./core/game";
 import { Review } from "./core/review";
 import { load, save } from "./core/save";
+import { SCRIPTS } from "./core/scripts";
 import { broadcasts } from "./data/broadcasts";
 import { mountBoard } from "./ui/board";
 import { drawField } from "./ui/field";
 import { numberGlyphs, wordGlyph } from "./ui/glyph";
+import { mountPeople } from "./ui/people";
 import { mountReview } from "./ui/review";
 import { amount, duration } from "./ui/text";
 
@@ -25,10 +27,12 @@ document.querySelector("#app")!.innerHTML = `
   </header>
   <main>
     <section id="review" aria-label="Review"></section>
+    <section id="people" aria-label="People"></section>
     <section id="scripts" aria-label="Scripts"></section>
   </main>
   <nav aria-label="Views">
     <button type="button" data-view="review">Review</button>
+    <button type="button" data-view="people">People<span data-waiting></span></button>
     <button type="button" data-view="scripts">Scripts</button>
   </nav>
   <p id="message" role="status"></p>
@@ -78,7 +82,10 @@ function showView(view: string) {
   drawn = "";
 }
 for (const button of document.querySelectorAll<HTMLElement>("nav button")) {
-  button.addEventListener("click", () => showView(button.dataset.view!));
+  button.addEventListener("click", () => {
+    board.cancelPick();
+    showView(button.dataset.view!);
+  });
 }
 
 const review = mountReview(
@@ -92,9 +99,31 @@ const review = mountReview(
   say,
 );
 const board = mountBoard(find("#scripts"), game, broadcasts, say, persist);
+const people = mountPeople(find("#people"), game, (person) => {
+  showView("people");
+  say(`Choose a Script for ${person.name} to sit with.`);
+  // On a small screen the board is its own view, so go there and come back.
+  const small = find<HTMLElement>("#scripts").offsetParent === null;
+  if (small) showView("scripts");
+  else find<HTMLElement>(".node .body")?.focus();
+  board.pick((node) => {
+    if (node) {
+      const { before, after } = game.seat(person, node.id);
+      const change = after > before * 1.01
+        ? `Your board now earns ${amount(after * 60)} credits a minute, up from ${amount(before * 60)}.`
+        : after < before * 0.99
+          ? `Your board now earns ${amount(after * 60)} credits a minute, down from ${amount(before * 60)}.`
+          : `Your board still earns ${amount(after * 60)} credits a minute. Another Script is slower.`;
+      say(`${person.name} now sits with ${SCRIPTS[node.kind].name}. ${person.away > 0 ? "They start when they are back." : change}`);
+      persist();
+    } else say(`${person.name} stays put.`);
+    if (small) showView("people");
+  });
+}, say, persist);
 
 game.onPromotion = (rank) => {
   announce(RANKS[rank].title, RANKS[rank].note);
+  if (rank === MANAGER) showView("people");
   persist();
 };
 
@@ -103,10 +132,13 @@ function drawHeader() {
   const rank = RANKS[game.rank].title;
   const centre = review.centre();
   const progress = Math.floor(rankProgress(game.merit) * 72) / 72;
-  const key = [rank, amount(game.credits), progress, innerWidth, innerHeight, Math.round(centre.x), Math.round(centre.y), document.body.dataset.view].join();
+  const waiting = game.team?.requests.length ?? 0;
+  const key = [waiting, rank, amount(game.credits), progress, innerWidth, innerHeight, Math.round(centre.x), Math.round(centre.y), document.body.dataset.view].join();
   if (key === drawn) return;
   drawn = key;
   document.body.classList.toggle("scripted", game.rank >= 1);
+  document.body.classList.toggle("managed", !!game.team);
+  find("[data-waiting]").textContent = waiting ? ` ${waiting}` : "";
   find("[data-rank]").textContent = rank;
   find("[data-rank-glyph]").innerHTML = wordGlyph(rank);
   find("[data-credits]").textContent = amount(game.credits);
@@ -129,6 +161,10 @@ function reportAway(seconds: number) {
 showView("review");
 if (saved?.seen) reportAway((Date.now() - saved.seen) / 1000);
 say(RANKS[game.rank].note);
+if (game.team && !saved?.team) {
+  announce("Your people", RANKS[MANAGER].note);
+  showView("people");
+}
 
 let last = Date.now();
 let lastSave = last;
@@ -144,6 +180,7 @@ function frame() {
   }
   review.draw();
   board.draw();
+  people.draw();
   drawHeader();
   requestAnimationFrame(frame);
 }

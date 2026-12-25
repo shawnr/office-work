@@ -5,6 +5,8 @@ import { Pipeline, QUEUE_LIMIT } from "./pipeline";
 import { FALLOFF, Review, TOLERANCE, type Question } from "./review";
 import { load, save } from "./save";
 import { KINDS, type Kind } from "./scripts";
+import { PROBLEMS } from "../data/requests";
+import { DAY, help, MAX_REQUESTS, Team, TEAM_LIMIT, type Request } from "./team";
 
 // Builds a straight line of Scripts and returns its output per second.
 function chain(...kinds: Kind[]) {
@@ -146,6 +148,150 @@ describe("game", () => {
   });
 });
 
+describe("team", () => {
+  const seeded = (seed = 7) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const manager = () => {
+    const { board } = chain("intake", "steady", "label", "file");
+    return new Game({ credits: 0, merit: 6000, filed: 0, errors: 0, nodes: board.save() }, seeded());
+  };
+  const time = (team: Team, days = 12): Request => {
+    const request: Request = { kind: "time", from: team.people[0].name, text: 0, days };
+    team.requests = [request];
+    return request;
+  };
+
+  it("arrives with the promotion, and for saves made before people existed", () => {
+    const game = new Game({ credits: 0, merit: 5999, filed: 0, errors: 0, nodes: [] });
+    expect(game.team).toBeUndefined();
+    game.reviewed(true);
+    expect(game.team!.people.length).toBe(3);
+    expect(manager().team!.people.length).toBe(3);
+  });
+
+  it("speeds up the slowest Script, and helps less elsewhere", () => {
+    const game = manager();
+    const [intake, steady] = game.board.nodes;
+    const team = game.team!;
+    const rate = () => (team.seat(game.board.nodes), game.board.rate().credits);
+    const alone = rate();
+    team.place(team.people[0], intake.id);
+    expect(rate()).toBeCloseTo(alone, 1);
+    team.place(team.people[0], steady.id);
+    expect(rate()).toBeGreaterThan(alone * 1.05);
+    team.people[0].away = 5;
+    expect(rate()).toBeCloseTo(alone, 1);
+  });
+
+  it("reports what a seat is worth to the whole board", () => {
+    const game = manager();
+    const [intake, steady] = game.board.nodes;
+    const person = game.team!.people[0];
+    const wasted = game.seat(person, intake.id);
+    expect(wasted.after).toBeCloseTo(wasted.before, 1);
+    const useful = game.seat(person, steady.id);
+    expect(useful.after).toBeGreaterThan(useful.before);
+  });
+
+  it("trades places, and frees people when their Script is removed", () => {
+    const game = manager();
+    const [a, b] = game.board.nodes;
+    const [one, two] = game.team!.people;
+    game.team!.place(one, a.id);
+    game.team!.place(two, b.id);
+    game.team!.place(one, b.id);
+    expect([one.at, two.at]).toEqual([b.id, a.id]);
+    game.remove(b);
+    game.tick(0.1);
+    expect(one.at).toBeNull();
+  });
+
+  it("makes time off a trade of mood for absence", () => {
+    const moods = [0, 1, 2].map((option) => {
+      const team = new Team(seeded());
+      const person = team.people[0];
+      person.mood = 0.5;
+      team.answer(time(team), option);
+      expect(person.away).toBe([12, 6, 0][option] * DAY);
+      expect(team.requests).toEqual([]);
+      return person.mood;
+    });
+    expect(moods[0]).toBeGreaterThan(moods[1]);
+    expect(moods[1]).toBeGreaterThan(moods[2]);
+  });
+
+  it("rewards a rating that matches the figures", () => {
+    for (const [own, right] of [[30, 0], [21, 1], [10, 2]]) {
+      for (const option of [0, 1, 2]) {
+        const team = new Team(seeded());
+        const person = team.people[0];
+        const { skill, mood } = person;
+        const request: Request = { kind: "rating", from: person.name, own, others: 20 };
+        team.requests = [request];
+        team.answer(request, option);
+        expect(person.skill).toBe(option === right ? skill + 1 : skill);
+        expect(person.mood < mood).toBe(option !== right);
+      }
+    }
+  });
+
+  it("fills in every request and outcome", () => {
+    PROBLEMS.forEach((_, text) => {
+      for (const option of [0, 1, 2]) {
+        const team = new Team(seeded());
+        const [a, b] = team.people;
+        const request: Request = { kind: "problem", from: a.name, other: b.name, text };
+        const shown = team.describe(request);
+        expect(shown.options.length).toBe(3);
+        expect([shown.text, ...shown.options, team.answer(request, option)].join()).not.toMatch(/[{}]|undefined/);
+      }
+    });
+  });
+
+  it("asks for things but never floods, and neglect only slows people down", () => {
+    const game = manager();
+    const team = game.team!;
+    team.place(team.people[0], game.board.nodes[1].id);
+    for (let i = 0; i < 3600; i++) game.tick(1);
+    expect(team.requests.length).toBe(MAX_REQUESTS);
+    expect(new Set(team.requests.map((r) => r.from)).size).toBe(MAX_REQUESTS);
+    expect(team.people[0].mood).toBe(0);
+    expect(help(team.people[0], "split")).toBeGreaterThan(0);
+  });
+
+  it("asks for all three kinds of thing over a working hour", () => {
+    const game = manager();
+    const team = game.team!;
+    team.people.forEach((p, i) => team.place(p, game.board.nodes[i].id));
+    const kinds = new Set<string>();
+    for (let i = 0; i < 3600; i++) {
+      game.tick(1);
+      for (const r of team.requests) (kinds.add(r.kind), team.answer(r, 1));
+    }
+    expect([...kinds].sort()).toEqual(["problem", "rating", "time"]);
+  });
+
+  it("hires up to six, for more each time", () => {
+    const game = manager();
+    expect(game.hire()).toBeUndefined();
+    game.credits = 1e6;
+    const prices: number[] = [];
+    while (game.canHire()) (prices.push(game.hirePrice()), game.hire());
+    expect(prices).toEqual([500, 1000, 2000]);
+    expect(new Set(game.team!.people.map((p) => p.name)).size).toBe(TEAM_LIMIT);
+  });
+
+  it("brings people back while the game is closed", () => {
+    const game = manager();
+    const person = game.team!.people[0];
+    game.team!.place(person, game.board.nodes[1].id);
+    person.away = 100;
+    const { mood } = person;
+    const away = game.away(3600);
+    expect(person).toMatchObject({ away: 0, mood });
+    expect(away.credits).toBeGreaterThan(new Game({ ...game.save(0), team: undefined }).away(3600).credits);
+  });
+});
+
 describe("review", () => {
   const ask = (answer: number): Question => ({ ask: "?", options: ["a", "b", "c"], answer });
   const review = (count = 4) => {
@@ -193,6 +339,20 @@ describe("save", () => {
     const s = store();
     expect(save(s, saved)).toBe(true);
     expect(load(s)).toEqual(saved);
+  });
+
+  it("round trips a team, and replaces a damaged one without losing the rest", () => {
+    const game = new Game({ credits: 0, merit: 6000, filed: 0, errors: 0, nodes: [] });
+    for (let i = 0; i < 200; i++) game.tick(1);
+    const saved = game.save(5);
+    const s = store();
+    save(s, saved);
+    expect(load(s)).toEqual(saved);
+    expect(new Game(load(s)).save(5)).toEqual(saved);
+    saved.team!.requests = [{ kind: "time", from: "Nobody", text: 0, days: 6 }];
+    save(s, saved);
+    expect(load(s)).toMatchObject({ merit: 6000, nodes: saved.nodes });
+    expect(load(s)!.team).toBeUndefined();
   });
 
   it("still loads a version 1 save", () => {

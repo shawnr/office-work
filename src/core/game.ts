@@ -1,11 +1,13 @@
 // Everything the player owns: credits, rank and the Script board.
 
-import { rankFor, unlockedKinds } from "./career";
+import { MANAGER, rankFor, unlockedKinds } from "./career";
 import { Pipeline, type LinkResult, type Node, type SavedNode } from "./pipeline";
 import { MAX_LEVEL, SCRIPTS, type Kind } from "./scripts";
+import { Team, TEAM_LIMIT, TEAM_START, type Person, type SavedTeam } from "./team";
 
 export const AWAY_LIMIT = 8 * 60 * 60;
 const MAX_NODES = 36;
+const HIRE_COST = 500;
 
 export type Saved = {
   credits: number;
@@ -13,6 +15,7 @@ export type Saved = {
   filed: number;
   errors: number;
   nodes: SavedNode[];
+  team?: SavedTeam; // from Manager up
   seen: number; // when the save was made, in milliseconds
 };
 
@@ -24,9 +27,10 @@ export class Game {
   filed = 0;
   errors = 0;
   board: Pipeline;
+  team?: Team;
   onPromotion: (rank: number) => void = () => {};
 
-  constructor(saved?: Omit<Saved, "seen">) {
+  constructor(saved?: Omit<Saved, "seen">, private random: () => number = Math.random) {
     this.board = new Pipeline(saved?.nodes);
     if (saved) {
       this.credits = saved.credits;
@@ -35,6 +39,8 @@ export class Game {
       this.errors = saved.errors;
     }
     if (this.rank >= 1 && this.board.nodes.length === 0) this.welcomeBoard();
+    if (this.rank >= MANAGER) this.team = new Team(this.random, saved?.team);
+    this.team?.seat(this.board.nodes);
   }
 
   get rank(): number {
@@ -53,6 +59,7 @@ export class Game {
     this.filed += filed;
     for (let rank = before + 1; rank <= this.rank; rank++) {
       if (rank === 1 && this.board.nodes.length === 0) this.welcomeBoard();
+      if (rank === MANAGER) this.team = new Team(this.random);
       this.onPromotion(rank);
     }
   }
@@ -67,6 +74,8 @@ export class Game {
   }
 
   tick(seconds: number) {
+    this.team?.tick(seconds, this.board.nodes);
+    this.team?.seat(this.board.nodes);
     const { credits, filed } = this.board.advance(seconds);
     if (filed > 0) this.earn(credits, filed);
   }
@@ -74,6 +83,8 @@ export class Game {
   // Credits the board for time when the page was closed or hidden.
   away(seconds: number): Away {
     const counted = Math.min(Math.max(0, seconds), AWAY_LIMIT);
+    this.team?.rest(counted);
+    this.team?.seat(this.board.nodes);
     const rate = this.board.rate();
     const result = {
       seconds: counted,
@@ -127,12 +138,35 @@ export class Game {
     this.board.remove(node.id);
   }
 
+  // Seats someone and returns credits per second before and after, so the
+  // player can tell whether that Script was the one holding things up.
+  seat(person: Person, node: number | null): { before: number; after: number } {
+    const before = this.board.rate().credits;
+    this.team!.place(person, node);
+    this.team!.seat(this.board.nodes);
+    return { before, after: this.board.rate().credits };
+  }
+
+  hirePrice(): number {
+    return HIRE_COST * 2 ** ((this.team?.people.length ?? TEAM_START) - TEAM_START);
+  }
+
+  canHire(): boolean {
+    return !!this.team && this.team.people.length < TEAM_LIMIT && this.credits >= this.hirePrice();
+  }
+
+  hire(): Person | undefined {
+    if (!this.canHire()) return undefined;
+    this.credits -= this.hirePrice();
+    return this.team!.join();
+  }
+
   link(from: number, output: number, to: number): LinkResult {
     return this.board.link(from, output, to);
   }
 
   save(now: number): Saved {
     const { credits, merit, filed, errors } = this;
-    return { credits, merit, filed, errors, nodes: this.board.save(), seen: now };
+    return { credits, merit, filed, errors, nodes: this.board.save(), team: this.team?.save(), seen: now };
   }
 }

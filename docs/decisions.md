@@ -31,6 +31,18 @@
 | SVP | Researching new technology |
 | CTO | The reveal and the expedition |
 
+## People, from Manager up
+
+These are Claude's calls on December 25, 2026, and Shawn can change any of them.
+
+- **A person is a closed pod with their mark on it.** The petals open when they are away. That way we never show a body.
+- **People sit with Scripts and speed them up.** Skill, mood and a favorite Script decide how much. A seat only pays off at the Script that is holding up the board, so the game says what each seat changed.
+- **They ask for three things**: time off, help with a problem, and a rating. Every request has three answers. At most three wait at once.
+- **Ratings use real figures.** The player compares numbers, and a fair rating raises skill.
+- **Time off costs work now and restores mood.** A game day is 10 seconds.
+- **A neglected team slows down and never leaves.** Mood does not change while the game is closed.
+- **Three people arrive with the promotion.** Three more can be hired.
+
 ## How the twist works with real footage
 
 Players see real people from the start, so the footage can't be the secret. They assume they are a person doing data annotation. The secret is who is doing the looking. The questions ("Which one is pulling?", "Is this the body or a covering?") read as badly written office prompts until the reveal, when they read as sincere.
@@ -45,6 +57,5 @@ Players see real people from the start, so the footage can't be the secret. They
 ## Still open
 
 - **Title.** "Office Work" is a placeholder. The real one should avoid "alien".
-- **How the player's own people look** when they arrive at Manager, given that we never show a body.
 - **Release.** GitHub Pages only, or itch.io too. The published files can be read by anyone, so a curious player can find the ending.
 - **Save export.** Clearing site data loses a save.

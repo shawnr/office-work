@@ -29,11 +29,13 @@ export const RANKS: Rank[] = [
   },
   {
     title: "Manager", merit: 6000, unlocks: [],
-    note: "Your people are on their way. Please keep filing until they arrive.",
+    note: "Three people have arrived. Seat each one with a Script to speed it up. They will ask you for things.",
   },
 ];
 
 // Director through CTO join RANKS when their work exists.
+
+export const MANAGER = RANKS.findIndex((rank) => rank.title === "Manager");
 
 export function rankFor(merit: number): number {
   return RANKS.findLastIndex((rank) => merit >= rank.merit);
