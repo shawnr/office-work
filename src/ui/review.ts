@@ -1,8 +1,12 @@
 // The item in the middle: a ring to tune it and three answers.
 // Drag the ring, or focus it and use the arrow keys. Answer with a click or 1 to 3.
+// Some questions put the answers on the picture, where they can be tapped too.
 
 import type { Reviewing } from "../core/ending";
-import type { Broadcast } from "../data/broadcast";
+import { hasPicture, type Broadcast } from "../data/broadcast";
+import { numberGlyphs } from "./glyph";
+import "./media.css";
+import { drawCode, drawMarks, drawRecord, drawSent, drawVoice, markAt, type Frame } from "./media";
 import { fitCanvas, lobe, traceLobe } from "./shape";
 import { Sound } from "./sound";
 
@@ -10,12 +14,14 @@ const TICKS = 36;
 const KEY_DEGREES = 4;
 const NOISE_SIZE = 160;
 const RAD = Math.PI / 180;
+const KEPT = 6; // pictures held in memory
+const OPENING = 0.375; // radius of the opening, as a share of the canvas
 
 export function mountReview(
   root: HTMLElement,
   review: Reviewing,
   broadcasts: Broadcast[],
-  onAnswer: (right: boolean) => void,
+  onAnswer: (right: boolean, id: string) => void,
   say: (text: string) => void,
 ) {
   root.innerHTML = `
@@ -25,7 +31,7 @@ export function mountReview(
     <p class="transcript" data-transcript></p>
     <h2 data-ask></h2>
     <div class="answers">
-      ${[0, 1, 2].map((i) => `<button type="button" data-option="${i}"><kbd>${i + 1}</kbd><span></span></button>`).join("")}
+      ${[0, 1, 2].map((i) => `<button type="button" data-option="${i}"><kbd>${i + 1}</kbd><i data-art aria-hidden="true"></i><span></span></button>`).join("")}
     </div>
     <button type="button" class="quiet" data-sound aria-pressed="true">Sound on</button>`;
 
@@ -34,6 +40,7 @@ export function mountReview(
   const canvas = find<HTMLCanvasElement>("canvas");
   const ask = find("[data-ask]");
   const transcript = find("[data-transcript]");
+  const answers = find(".answers");
   const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-option]")];
   const soundButton = find<HTMLButtonElement>("[data-sound]");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,6 +49,7 @@ export function mountReview(
 
   let dial = 0;
   let shownAsset = -1;
+  let shownAt = 0;
 
   const url = (b: Broadcast) => `${import.meta.env.BASE_URL}broadcasts/${b.file}`;
   const current = () => broadcasts[review.asset];
@@ -58,6 +66,16 @@ export function mountReview(
       }
       picture.src = url(b);
       pictures.set(b.id, picture);
+      // Phones only allow so many videos at once, so let go of the oldest.
+      if (pictures.size > KEPT) {
+        const [id, oldest] = pictures.entries().next().value!;
+        pictures.delete(id);
+        if (oldest instanceof HTMLVideoElement) {
+          oldest.pause();
+          oldest.removeAttribute("src");
+          oldest.load();
+        }
+      }
     }
     return picture;
   }
@@ -80,30 +98,40 @@ export function mountReview(
   function showItem() {
     const b = current();
     ask.textContent = review.current.ask;
+    const { options, pictures: choices } = review.current;
+    const counts = options.every((option) => /^\d+$/.test(option));
+    answers.classList.toggle("pictures", !!choices);
     buttons.forEach((button, i) => {
-      button.querySelector("span")!.textContent = review.current.options[i];
+      button.querySelector("span")!.textContent = options[i];
+      button.querySelector("kbd")!.hidden = options[i] === String(i + 1); // it would say the same thing twice
+      button.querySelector("[data-art]")!.innerHTML = choices
+        ? `<img src="${import.meta.env.BASE_URL}broadcasts/thumbs/${choices[i]}.jpg" alt="">`
+        : counts ? numberGlyphs(Number(options[i])) : "";
     });
     transcript.textContent = b.transcript ?? "";
     stopVideos();
-    if (b.kind === "still" || b.kind === "moving") {
+    if (hasPicture(b.kind)) {
       const picture = pictureFor(b);
       // With reduced motion a film stays on its first frame.
       if (picture instanceof HTMLVideoElement && !still.matches) picture.play().catch(() => {});
     }
-    void sound.play(b.kind === "sound" ? url(b) : undefined);
+    const heard = b.kind === "sound" || b.kind === "record" || b.kind === "code";
+    void sound.play(heard ? url(b) : undefined, b.kind === "record");
     shownAsset = review.asset;
+    shownAt = performance.now();
     refresh();
   }
 
   function answer(option: number) {
     sound.wake();
+    const { id } = current();
     const result = review.answer(dial, option);
     if (result === "unclear") {
       say("The item is not clear yet. Keep turning the ring.");
       return;
     }
     say(result === "right" ? "Filed. Thank you." : "That was not the expected answer. It has been noted.");
-    onAnswer(result === "right");
+    onAnswer(result === "right", id);
     showItem();
   }
 
@@ -114,6 +142,7 @@ export function mountReview(
 
   // Dragging turns the ring by the angle the pointer travels around the centre.
   let lastAngle: number | null = null;
+  let travelled = 0;
   const angleOf = (event: PointerEvent) => {
     const box = ring.getBoundingClientRect();
     return Math.atan2(event.clientY - box.top - box.height / 2, event.clientX - box.left - box.width / 2) / RAD;
@@ -122,15 +151,26 @@ export function mountReview(
     sound.wake();
     ring.setPointerCapture(event.pointerId);
     lastAngle = angleOf(event);
+    travelled = 0;
   });
   ring.addEventListener("pointermove", (event) => {
     if (lastAngle === null) return;
     const angle = angleOf(event);
-    turn(((angle - lastAngle + 540) % 360) - 180);
+    const by = ((angle - lastAngle + 540) % 360) - 180;
+    travelled += Math.abs(by);
+    turn(by);
     lastAngle = angle;
   });
   for (const type of ["pointerup", "pointercancel"] as const) {
-    ring.addEventListener(type, () => (lastAngle = null));
+    ring.addEventListener(type, (event) => {
+      if (lastAngle === null) return;
+      lastAngle = null;
+      const { marks } = review.current;
+      if (type !== "pointerup" || !marks || travelled > 3 || review.clarity(dial) < 1) return;
+      const box = canvas.getBoundingClientRect();
+      const tapped = markAt(marks, frameOf(box.width), event.clientX - box.left, event.clientY - box.top);
+      if (tapped !== -1) answer(tapped);
+    });
   }
   ring.addEventListener("keydown", (event) => {
     const way = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
@@ -170,19 +210,24 @@ export function mountReview(
   }
   makeNoise();
 
-  function drawPicture(pen: CanvasRenderingContext2D, size: number, radius: number, clarity: number) {
-    const picture = pictureFor(current());
+  // Where the picture sits: it covers the opening and keeps its proportions.
+  function frameOf(size: number): Frame | null {
+    const b = current();
+    if (!hasPicture(b.kind)) return null;
+    const picture = pictureFor(b);
     const isVideo = picture instanceof HTMLVideoElement;
-    if (isVideo ? picture.readyState < 2 : !picture.complete) return;
+    if (isVideo ? picture.readyState < 2 : !picture.complete) return null;
     const fullWidth = isVideo ? picture.videoWidth : picture.naturalWidth;
     const fullHeight = isVideo ? picture.videoHeight : picture.naturalHeight;
-    if (!fullWidth) return;
-    // Cover the opening, keeping the picture's proportions.
-    const scale = (radius * 2.2) / Math.min(fullWidth, fullHeight);
+    if (!fullWidth) return null;
+    const scale = (size * OPENING * 2.2) / Math.min(fullWidth, fullHeight);
     const width = fullWidth * scale;
     const height = fullHeight * scale;
-    const x = (size - width) / 2;
-    const y = (size - height) / 2;
+    return { picture, fullWidth, fullHeight, width, height, x: (size - width) / 2, y: (size - height) / 2 };
+  }
+
+  function drawPicture(pen: CanvasRenderingContext2D, frame: Frame, clarity: number) {
+    const { picture, fullWidth, fullHeight, width, height, x, y } = frame;
     if (clarity === 1) {
       pen.drawImage(picture, x, y, width, height);
       return;
@@ -201,22 +246,6 @@ export function mountReview(
     }
   }
 
-  function drawSound(pen: CanvasRenderingContext2D, centre: number, radius: number, colour: string) {
-    pen.strokeStyle = colour;
-    pen.lineWidth = 2;
-    for (const [base, reach] of [[0.32, 0.5], [0.55, 0.65], [0.78, 0.5]]) {
-      pen.beginPath();
-      for (let i = 0; i <= 180; i++) {
-        const angle = (i / 180) * Math.PI * 2;
-        // Runs out and back along the wave, so the ring closes without a step.
-        const wave = sound.wave(i < 90 ? i / 90 : (180 - i) / 90);
-        const r = lobe(angle, radius * (base + wave * reach * 0.5), 0.07, -Math.PI / 2);
-        pen.lineTo(centre + Math.cos(angle) * r, centre + Math.sin(angle) * r);
-      }
-      pen.stroke();
-    }
-  }
-
   function draw() {
     if (shownAsset !== review.asset) showItem();
     const size = canvas.clientWidth;
@@ -226,7 +255,7 @@ export function mountReview(
     const ink = styles.getPropertyValue("--ink");
     const signal = styles.getPropertyValue("--signal");
     const centre = size / 2;
-    const radius = size * 0.375;
+    const radius = size * OPENING;
     const clarity = review.clarity(dial);
     pen.clearRect(0, 0, size, size);
 
@@ -236,8 +265,16 @@ export function mountReview(
     pen.fillStyle = styles.getPropertyValue("--void");
     pen.fill();
     pen.clip();
-    if (current().kind === "still" || current().kind === "moving") drawPicture(pen, size, radius, clarity);
-    else drawSound(pen, centre, radius, styles.getPropertyValue("--wave"));
+    const { kind, beats } = current();
+    const frame = frameOf(size);
+    const time = still.matches ? 0 : (performance.now() - shownAt) / 1000;
+    const tube = { pen, centre, radius, clarity, time, colour: styles.getPropertyValue("--wave") };
+    if (kind === "sent") {
+      if (frame) drawSent(tube, frame, still.matches ? 1 : time / 2.5, styles.getPropertyValue("--shell"));
+    } else if (frame) drawPicture(pen, frame, clarity);
+    else if (kind === "code") drawCode(tube, beats!, sound.at() ?? time);
+    else if (kind === "record") drawRecord(tube, (at) => sound.wave(at));
+    else if (!hasPicture(kind)) drawVoice(tube, (at) => sound.wave(at));
     if (clarity < 1) {
       if (!still.matches) makeNoise();
       pen.globalAlpha = 0.12 + 0.88 * (1 - clarity) ** 1.3;
@@ -245,6 +282,8 @@ export function mountReview(
       pen.drawImage(noise, centre - radius * 1.1, centre - radius * 1.1, radius * 2.2, radius * 2.2);
     }
     pen.restore();
+    const { marks } = review.current;
+    if (marks && frame && clarity === 1) drawMarks(pen, marks, frame, styles.getPropertyValue("--shell"), ink);
 
     if (ring.matches(":focus-visible")) {
       pen.beginPath();

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { arrived } from "./arrivals";
 import { RANKS, rankFor, rankProgress, unlockedKinds } from "./career";
 import { AWAY_LIMIT, Game } from "./game";
 import { Pipeline, QUEUE_LIMIT } from "./pipeline";
@@ -113,7 +114,7 @@ describe("game", () => {
     const game = new Game();
     const promotions: number[] = [];
     game.onPromotion = (rank) => promotions.push(rank);
-    for (let i = 0; i < 5; i++) game.reviewed(true);
+    for (let i = 0; i < 5; i++) game.reviewed(true, "any");
     expect(promotions).toEqual([1]);
     expect(game.board.nodes.map((n) => n.kind)).toEqual(["intake", "file"]);
   });
@@ -163,7 +164,7 @@ describe("team", () => {
   it("arrives with the promotion, and for saves made before people existed", () => {
     const game = new Game({ credits: 0, merit: 5999, filed: 0, errors: 0, nodes: [] });
     expect(game.team).toBeUndefined();
-    game.reviewed(true);
+    game.reviewed(true, "any");
     expect(game.team!.people.length).toBe(3);
     expect(manager().team!.people.length).toBe(3);
   });
@@ -327,6 +328,37 @@ describe("review", () => {
   });
 });
 
+describe("arrivals", () => {
+  const years = Array.from({ length: 120 }, (_, i) => 1894 + i).map((year) => ({ year }));
+
+  it("brings later years as the player earns, and never takes one back", () => {
+    let last = 0;
+    for (let merit = 0; merit < 2 * RANKS.at(-1)!.merit; merit = merit * 1.1 + 0.5) {
+      const count = arrived(years, merit);
+      expect(count).toBeGreaterThanOrEqual(last);
+      last = count;
+    }
+    expect(arrived(years, 0)).toBeLessThan(30);
+    expect(arrived(years, RANKS[1].merit)).toBeGreaterThan(arrived(years, 0));
+  });
+
+  it("shows only what has arrived, latest first, and nothing twice until all are done", () => {
+    const questions = Array.from({ length: 60 }, () => [{ ask: "?", options: ["a", "b", "c"], answer: 0 } as Question]);
+    const r = new Review(Math.random, questions, questions.map(() => 0), 30);
+    const seen: number[] = [];
+    for (let i = 0; i < 30; i++) {
+      seen.push(r.asset);
+      r.answer(r.target, 0);
+    }
+    expect(new Set(seen).size).toBe(30);
+    expect(Math.max(...seen)).toBeLessThan(30);
+    expect(Math.min(...seen.slice(0, 13))).toBeGreaterThanOrEqual(12);
+    r.arrived = 40;
+    r.answer(r.target, 0);
+    expect(r.asset).toBeGreaterThanOrEqual(30);
+  });
+});
+
 describe("save", () => {
   const store = (values: Record<string, string> = {}) => () => ({
     getItem: (key: string) => values[key] ?? null,
@@ -335,7 +367,7 @@ describe("save", () => {
 
   it("round trips a board with links", () => {
     const { board } = chain("intake", "steady", "label", "file");
-    const saved = { credits: 1.5, merit: 60, filed: 9, errors: 1, nodes: board.save(), seen: 123 };
+    const saved = { credits: 1.5, merit: 60, filed: 9, errors: 1, nodes: board.save(), answered: { boat: 2 }, seen: 123 };
     const s = store();
     expect(save(s, saved)).toBe(true);
     expect(load(s)).toEqual(saved);

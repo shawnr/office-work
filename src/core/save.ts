@@ -14,6 +14,8 @@ const KEY_V1 = "office-work.save.v1";
 type Store = () => Pick<Storage, "getItem" | "setItem">;
 
 const isAmount = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0;
+const isCounts = (o: unknown): o is Record<string, number> =>
+  typeof o === "object" && o !== null && !Array.isArray(o) && Object.values(o).every(isAmount);
 const isPlace = (n: unknown) => isAmount(n) && n <= 1;
 
 function areNodes(nodes: unknown): nodes is SavedNode[] {
@@ -39,7 +41,7 @@ export function load(store: Store): Saved | undefined {
   try {
     const data = JSON.parse(store().getItem(KEY) ?? "null");
     if (data) {
-      const { credits, merit, filed, errors, nodes, team, seen } = data;
+      const { credits, merit, filed, errors, nodes, team, answered, seen } = data;
       if ([credits, merit, filed, errors, seen].every(isAmount) && areNodes(nodes)) {
         const saved: Saved = { credits, merit, filed, errors, nodes, seen };
         // Saves from before people existed have no team. Those players get a new one.
@@ -52,6 +54,7 @@ export function load(store: Store): Saved | undefined {
           saved.talks = data.talks;
         }
         if ([0, 1, 2].includes(data.ended)) saved.ended = data.ended;
+        if (isCounts(answered)) saved.answered = answered;
         if (data.roomy === true) saved.roomy = true;
         return saved;
       }

@@ -64,6 +64,16 @@ Claude's calls on December 25, 2026, and Shawn can change any of them.
 4. **VP** picks one of three buyers. Their prices drift, and a buyer who is sold to for long pays less.
 5. **SVP** buys six technologies. The last one, "A way to go there", needs the other five and leads to CTO.
 
+## The review items
+
+Claude's calls on December 25, 2026, after Shawn asked for more kinds of media and for old ones to come first.
+
+1. **Order.** Items arrive by the year they were made, as if they had been traveling. `src/core/arrivals.ts` sets the latest year for each rank: 1905 for a Trainee, 1955 for a Manager, everything by SVP. The newest arrivals are shown first, and nothing repeats until all of it has been seen.
+2. **Kinds.** Film, photographs and speech as before, plus records (which play slow until tuned), code (tones and gaps, from a real 1942 Morse course) and printed pages (which arrive line by line, and lean until tuned).
+3. **Answers.** Words, a spot on the picture, one of three pictures, or a count in the company's own numbers.
+4. **Repeats.** An item that comes back asks its next question.
+5. **Tone.** The questions are sincere. They come from somebody who has never had a body like ours and is trying to be polite. No jokes that wink.
+
 ## The ending, rough version
 
 Claude's calls on December 25, 2026, and Shawn can change any of them. The words are in `src/data/ending.ts`.

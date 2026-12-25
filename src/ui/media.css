@@ -1,0 +1,10 @@
+/* Answers that are pictures or office numerals. The rest is in style.css. */
+#review [data-art] { display: none; }
+#review [data-art]:has(img), #review [data-art]:has(svg) { display: inline-flex; gap: 3px; vertical-align: middle; }
+#review [data-art]:has(svg) { font-size: 26px; margin-right: 8px; }
+.answers.pictures button { padding: 6px 10px; display: grid; justify-items: center; gap: 2px; }
+.answers.pictures img { width: 84px; height: 84px; object-fit: cover; border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; }
+.answers.pictures kbd { display: none; }
+@media (max-width: 900px) {
+  .answers.pictures { flex-wrap: nowrap; }
+}
