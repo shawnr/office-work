@@ -1,0 +1,40 @@
+import { broadcasts } from "../src/data/broadcasts";
+import { expect, test } from "./player";
+
+// A file can exist and still not play, so open every one in the browser.
+test("every broadcast opens", async ({ page }, info) => {
+  test.skip(info.project.name !== "desktop", "once is enough");
+  test.setTimeout(120_000);
+  await page.goto("./");
+  const files = broadcasts.flatMap((b) => [
+    { kind: b.kind, url: `broadcasts/${b.file}` },
+    ...(b.kind === "sound" ? [] : [{ kind: "still", url: `broadcasts/thumbs/${b.id}.jpg` }]),
+  ]);
+  const broken = await page.evaluate(async (all) => {
+    const opens = ({ kind, url }: (typeof all)[number]) =>
+      new Promise<boolean>((done) => {
+        setTimeout(() => done(false), 10_000);
+        if (kind === "still") {
+          const image = new Image();
+          image.onload = () => done(image.naturalWidth > 0);
+          image.onerror = () => done(false);
+          image.src = url;
+          return;
+        }
+        const player = document.createElement(kind === "moving" ? "video" : "audio");
+        player.oncanplay = () => done(player.duration > 0 && (!(player instanceof HTMLVideoElement) || player.videoWidth > 0));
+        player.onerror = () => done(false);
+        player.preload = "auto";
+        player.src = url;
+        player.load();
+      });
+    const failed: string[] = [];
+    for (let i = 0; i < all.length; i += 6) {
+      const group = all.slice(i, i + 6);
+      const results = await Promise.all(group.map(opens));
+      failed.push(...group.filter((_, j) => !results[j]).map((f) => f.url));
+    }
+    return failed;
+  }, files);
+  expect(broken).toEqual([]);
+});
