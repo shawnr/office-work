@@ -29,7 +29,8 @@ for (const [rank, { title }] of RANKS.entries()) {
         const name = (b: HTMLElement) => b.getAttribute("aria-label") || b.innerText;
         return {
           sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
-          outside: buttons.filter((b) => {
+          // The board can be dragged and the shop slides, so those may run past the edge.
+          outside: buttons.filter((b) => !b.closest(".board, .shop")).filter((b) => {
             const box = b.getBoundingClientRect();
             return box.left < -1 || box.right > innerWidth + 1;
           }).map(name),

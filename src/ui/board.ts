@@ -538,7 +538,8 @@ export function mountBoard(
 
       node.outs.forEach((out, output) => {
         const bud = budPlace(node, output);
-        view.buds[output].style.transform = `translate(${bud.x}px, ${bud.y}px)`;
+        // Buds keep their size when the board is zoomed out, so they stay easy to hit.
+        view.buds[output].style.transform = `translate(${bud.x}px, ${bud.y}px) scale(${Math.max(1, 0.7 / camera.zoom)})`;
         view.buds[output].classList.toggle("linked", out !== null);
         const pulling = whip?.from === node.id && whip.output === output;
         if (out === null || (pulling && whip!.dragging)) return;
