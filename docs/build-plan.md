@@ -6,7 +6,7 @@
 4. **Manager.** Done: time off, performance and problem employees.
 5. **Ending, rough.** Done. Play it alone with `VITE_ENDING=1 npm run dev`. It opens by itself once a player turns on the last technology.
 6. **Middle ranks.** Done: policies, projects, a planner, three buyers and new technology.
-7. **More broadcasts.** 29 items now. A 4 to 6 hour game needs a few hundred, and they should drift through the century as the player rises.
+7. **More broadcasts.** They arrive in order of year as the player rises. About 100 items now, up to 1961 so far. A 4 to 6 hour game needs a few hundred.
 8. **Balance, sound, device performance.**
 
 ## Pacing so far

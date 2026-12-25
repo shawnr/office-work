@@ -2,6 +2,7 @@ import { existsSync } from "node:fs";
 import { expect, it } from "vitest";
 import { RANKS } from "../core/career";
 import { SCRIPTS } from "../core/scripts";
+import { hasPicture } from "./broadcast";
 import { broadcasts } from "./broadcasts";
 import { BUYERS, PERK_WORDS, PROJECTS, RULES, TECHS } from "./projects";
 import { NAMES, PRAISE, PROBLEMS, TIME_OFF, TIME_RESULTS, UNFAIR } from "./requests";
@@ -12,16 +13,32 @@ it("has the files, sources and answers every item needs", () => {
   expect(new Set(broadcasts.map((b) => b.id)).size).toBe(broadcasts.length);
   for (const b of broadcasts) {
     expect(existsSync(`public/broadcasts/${b.file}`), b.file).toBe(true);
-    if (b.kind === "sound") expect(b.transcript, b.id).toBeTruthy();
+    if (!hasPicture(b.kind)) expect(b.transcript, b.id).toBeTruthy();
     else expect(existsSync(`public/broadcasts/thumbs/${b.id}.jpg`), b.id).toBe(true);
     expect(b.source).toMatch(/^https:\/\/archive\.org\/details\//);
     expect(b.rights).toBeTruthy();
+    if (b.kind === "code") expect(b.beats!.length % 2, b.id).toBe(0);
     expect(b.questions.length).toBeGreaterThan(0);
     for (const q of b.questions) {
       expect(new Set(q.options).size).toBe(3);
       expect(q.options[q.answer]).toBeTruthy();
+      if (q.marks) expect(hasPicture(b.kind), b.id).toBe(true);
+      for (const at of q.marks?.flat() ?? []) expect(at > 0.05 && at < 0.95, b.id).toBe(true);
+      for (const id of q.pictures ?? []) expect(existsSync(`public/broadcasts/thumbs/${id}.jpg`), id).toBe(true);
     }
   }
+});
+
+it("is in order of year, and never asks the same thing twice with a different answer", () => {
+  const answers = new Map<string, string>();
+  broadcasts.forEach((b, i) => {
+    if (i > 0) expect(b.year, b.id).toBeGreaterThanOrEqual(broadcasts[i - 1].year);
+    for (const q of b.questions) {
+      const key = [q.ask, ...q.options].join();
+      expect(answers.get(key) ?? q.options[q.answer], `${b.id}: ${q.ask}`).toBe(q.options[q.answer]);
+      answers.set(key, q.options[q.answer]);
+    }
+  });
 });
 
 it("does not give away the twist", () => {

@@ -30,6 +30,7 @@ export type Saved = {
   techs?: string[]; // from SVP
   talks?: number[]; // what the player said to each visitor, in the order of TALKS
   ended?: number; // the last choice, once the ending has been played
+  answered?: Record<string, number>; // times each item was answered by hand, by id
   roomy?: boolean; // places are on the large board. Older saves are laid out again
   seen: number; // when the save was made, in milliseconds
 };
@@ -49,6 +50,7 @@ export class Game {
   talks: number[] = [];
   private peace = 0; // seconds since the last visitor
   ended?: number;
+  answered: Record<string, number> = {};
   onPromotion: (rank: number) => void = () => {};
   onNews: (text: string) => void = () => {}; // things that happen without the player
 
@@ -59,6 +61,7 @@ export class Game {
       this.merit = saved.merit;
       this.filed = saved.filed;
       this.errors = saved.errors;
+      this.answered = { ...saved.answered };
     }
     if (saved && !saved.roomy) tidy(this.board.nodes, true);
     if (this.rank >= 1 && this.board.nodes.length === 0) this.welcomeBoard();
@@ -99,7 +102,8 @@ export class Game {
     return this.rank + 1;
   }
 
-  reviewed(right: boolean) {
+  reviewed(right: boolean, id: string) {
+    this.answered[id] = (this.answered[id] ?? 0) + 1;
     if (right) this.earn(this.manualPay(), 1);
     else this.errors += 1;
   }
@@ -288,9 +292,9 @@ export class Game {
   }
 
   save(now: number): Saved {
-    const { credits, merit, filed, errors, techs, talks, ended } = this;
+    const { credits, merit, filed, errors, answered, techs, talks, ended } = this;
     return {
-      credits, merit, filed, errors, nodes: this.board.save(),
+      credits, merit, filed, errors, answered, nodes: this.board.save(),
       team: this.team?.save(), projects: this.projects?.save(), market: this.market?.save(),
       techs: [...techs], talks: [...talks], ended, roomy: true, seen: now,
     };

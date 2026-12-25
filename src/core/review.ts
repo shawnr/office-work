@@ -3,17 +3,38 @@
 export const TOLERANCE = 9; // degrees either side of the target that count as clear
 export const FALLOFF = 100; // degrees from the target at which an item is all noise
 
-export type Question = { ask: string; options: [string, string, string]; answer: number };
+export type Question = {
+  ask: string;
+  options: [string, string, string];
+  answer: number;
+  // Where the three options sit on the picture, from 0 to 1 across and down it.
+  marks?: [Mark, Mark, Mark];
+  // Three items whose pictures stand in for the options.
+  pictures?: [string, string, string];
+};
+export type Mark = [x: number, y: number];
 export type Answer = "unclear" | "wrong" | "right";
+
+const NEXT_UP = 6; // a new item is drawn from this many that are waiting
+const LATEST = 18; // how many of the most recent arrivals go before older ones
 
 export class Review {
   asset = -1;
   question = 0;
   target = 0;
+  // Only the first `arrived` items can be shown. The rest are still on their way.
+  arrived: number;
   private bag: number[] = [];
 
   // `random` returns a number from 0 up to but not including 1.
-  constructor(private random: () => number, private questions: Question[][]) {
+  // `times` is how often each item was answered before, and is kept up to date.
+  constructor(
+    private random: () => number,
+    private questions: Question[][],
+    readonly times: number[] = questions.map(() => 0),
+    arrived = questions.length,
+  ) {
+    this.arrived = arrived;
     this.next(0);
   }
 
@@ -21,10 +42,16 @@ export class Review {
     return Math.floor(this.random() * count);
   }
 
-  // Shows every item once before any repeats, and never the same one twice in a row.
-  private next(dial: number) {
+  // New items come first: the latest arrivals in order, slightly shuffled, then
+  // older ones that were missed. When there are none, everything that has
+  // arrived comes round again in a random order.
+  private choose(): number {
+    const latest = Math.max(0, this.arrived - LATEST);
+    const order = Array.from({ length: this.arrived }, (_, i) => (i < this.arrived - latest ? latest + i : this.arrived - 1 - i));
+    const fresh = order.filter((i) => this.times[i] === 0 && i !== this.asset).slice(0, NEXT_UP);
+    if (fresh.length > 0) return fresh[this.pick(fresh.length)];
     if (this.bag.length === 0) {
-      this.bag = this.questions.map((_, i) => i);
+      this.bag = Array.from({ length: this.arrived }, (_, i) => i);
       for (let i = this.bag.length - 1; i > 0; i--) {
         const j = this.pick(i + 1);
         [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]];
@@ -34,8 +61,13 @@ export class Review {
         [this.bag[0], this.bag[last]] = [this.bag[last], this.bag[0]];
       }
     }
-    this.asset = this.bag.pop()!;
-    this.question = this.pick(this.questions[this.asset].length);
+    return this.bag.pop()!;
+  }
+
+  private next(dial: number) {
+    this.asset = this.choose();
+    // An item that comes back asks its next question.
+    this.question = this.times[this.asset] % this.questions[this.asset].length;
     // Always at least 60 degrees of turning.
     this.target = (dial + 60 + this.pick(241)) % 360;
   }
@@ -55,6 +87,7 @@ export class Review {
   answer(dial: number, option: number): Answer {
     if (this.clarity(dial) < 1) return "unclear";
     const right = option === this.current.answer;
+    this.times[this.asset] += 1;
     this.next(dial);
     return right ? "right" : "wrong";
   }
