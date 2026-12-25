@@ -8,9 +8,8 @@ import { SCRIPTS, type Item, type Kind } from "./scripts";
 // What the review screen needs, whether items come at random or in order.
 export type Reviewing = Pick<Review, "asset" | "current" | "clarity" | "answer">;
 
-// `open` questions have no wrong answer. A `silent` one has nothing to tune to,
-// so it clears only after the ring has gone all the way around twice.
-export type Step = { question: Question; open?: boolean; silent?: boolean };
+// A `silent` item has nothing to tune to, so it clears only after the ring has gone all the way around twice.
+export type Step = { question: Question; silent?: boolean };
 
 const SILENT_TURNS = 720;
 const apart = (a: number, b: number) => Math.abs(((a - b + 540) % 360) - 180);
@@ -43,7 +42,6 @@ export class Story implements Reviewing {
   answer(dial: number, option: number): Answer {
     if (this.done || this.clarity(dial) < 1) return "unclear";
     const step = this.steps[this.asset];
-    const right = !!step.open || option === step.question.answer;
     this.answered = { step: this.asset, option };
     if (this.asset === this.steps.length - 1) this.done = true;
     else {
@@ -52,7 +50,7 @@ export class Story implements Reviewing {
       this.turned = 0;
       this.lastDial = null;
     }
-    return right ? "right" : "wrong";
+    return step.question.accepts.includes(option) ? "accepted" : "refused";
   }
 }
 

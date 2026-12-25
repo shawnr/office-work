@@ -3,7 +3,8 @@
 
 import type { Kind } from "../src/data/broadcast";
 import { broadcasts } from "../src/data/broadcasts";
-import { credits, expect, middle, ring, startWith, test, tuneWithKeys } from "./player";
+import { CLAIMS, FOLLOW_UPS } from "../src/data/findings";
+import { credits, expect, expectFits, middle, ring, startWith, test, tuneWithKeys } from "./player";
 import type { Page } from "@playwright/test";
 
 const kinds: Kind[] = ["still", "moving", "sent", "sound", "record", "code"];
@@ -15,7 +16,7 @@ const first = (has: "marks" | "pictures") => {
 
 // The board earns too, so the credits alone would not prove it.
 async function expectFiled(page: Page, before: number) {
-  await expect(page.locator("#message")).toHaveText("Filed. Thank you.");
+  await expect(page.locator("#message")).toHaveText(/Filed\. Thank you\.|what we know/);
   await expect.poll(() => credits(page)).toBeGreaterThan(before);
 }
 
@@ -32,7 +33,7 @@ const shades = (page: Page) =>
 for (const kind of kinds) {
   test(`shows an item that is ${kind}, and files it`, async ({ page, browserName }) => {
     const item = broadcasts.find((b) => b.kind === kind)!;
-    const { answer } = await startWith(page, item.id);
+    const { accepts: [answer] } = await startWith(page, item.id);
     await tuneWithKeys(page);
     // The Safari that GitHub runs says films are playing but leaves every frame
     // empty, even in a plain video element. A real iPhone has to be the judge.
@@ -47,7 +48,7 @@ for (const kind of kinds) {
 }
 
 test("takes an answer from a tap on the picture, once it is clear", async ({ page }) => {
-  const { marks, answer } = await startWith(page, ...first("marks"));
+  const { marks, accepts: [answer] } = await startWith(page, ...first("marks"));
   const centre = await middle(ring(page));
   const { width } = (await ring(page).boundingBox())!;
   // Pictures are square, and a little larger than the opening they show through.
@@ -70,7 +71,7 @@ test("takes an answer from a tap on the picture, once it is clear", async ({ pag
 });
 
 test("shows pictures as answers", async ({ page }) => {
-  const { answer } = await startWith(page, ...first("pictures"));
+  const { accepts: [answer] } = await startWith(page, ...first("pictures"));
   const pictures = answers(page).locator("img");
   await expect(pictures).toHaveCount(3);
   await expect.poll(() => pictures.evaluateAll((all) => all.every((i) => (i as HTMLImageElement).naturalWidth > 0))).toBe(true);
@@ -83,11 +84,39 @@ test("shows pictures as answers", async ({ page }) => {
 test("writes numbers in both kinds of writing", async ({ page }) => {
   const isCount = (options: string[]) => options.every((option) => /^\d+$/.test(option));
   const item = broadcasts.find((b) => isCount(b.questions[0].options))!;
-  const { options, answer } = await startWith(page, item.id);
+  const { options, accepts: [answer] } = await startWith(page, item.id);
   await expect(answers(page).locator("span")).toHaveText(options);
   await expect(answers(page).locator("[data-art] svg").first()).toBeVisible();
   await tuneWithKeys(page);
   const before = await credits(page);
   await answers(page).nth(answer).click();
   await expectFiled(page, before);
+});
+
+test("believes what it is told, asks about it later, and keeps a list", async ({ page }) => {
+  const known = page.getByRole("button", { name: /What we know/ });
+  await startWith(page, "stroll");
+  await expect(known).toBeHidden();
+  await tuneWithKeys(page);
+  await answers(page).filter({ hasText: "They are sad" }).click();
+  await expect(page.locator("#message")).toContainText(CLAIMS["walk.sad"]);
+  await known.click();
+  const list = page.getByRole("dialog", { name: "What we know" });
+  await expect(list).toContainText(CLAIMS["walk.sad"]);
+  await expectFits(page, "what we know");
+  await page.screenshot({ path: `screens/${test.info().project.name}/known.jpg`, quality: 85 });
+  await list.getByRole("button", { name: "Continue" }).click();
+
+  // The office asks about it within a few items, and won't be told otherwise.
+  const { ask, options } = FOLLOW_UPS.find((f) => f.item === "covering" && f.when === "walk.sad")!.question;
+  await page.evaluate(() => (Math.random = () => 0));
+  await expect(async () => {
+    if ((await page.locator("#review [data-ask]").textContent()) === ask) return;
+    await tuneWithKeys(page);
+    await answers(page).first().click();
+    expect(await page.locator("#review [data-ask]").textContent()).toBe(ask);
+  }).toPass();
+  await tuneWithKeys(page);
+  await answers(page).filter({ hasText: options[2] }).click();
+  await expect(page.locator("#message")).toContainText("does not agree with what we know");
 });

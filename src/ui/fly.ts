@@ -1,9 +1,9 @@
-// What happens to an item once it is answered. A right one shrinks into the
-// credits. A wrong one drops off the desk.
+// What happens to an item once it is answered. An accepted one shrinks into
+// the credits. A refused one drops off the desk.
 
 import { traceLobe } from "./shape";
 
-export function fly(canvas: HTMLCanvasElement, right: boolean) {
+export function fly(canvas: HTMLCanvasElement, accepted: boolean) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = canvas.getBoundingClientRect();
   if (box.width === 0) return;
@@ -24,7 +24,7 @@ export function fly(canvas: HTMLCanvasElement, right: boolean) {
   Object.assign(copy.style, { left: `${left}px`, top: `${top}px`, width: `${size}px`, height: `${size}px` });
   document.body.append(copy);
 
-  const goal = right ? document.querySelector("[data-credits], [data-count] strong") : null;
+  const goal = accepted ? document.querySelector("[data-credits], [data-count] strong") : null;
   const to = goal?.getBoundingClientRect();
   const x = to ? to.left + to.width / 2 - (left + size / 2) : -size * 0.2;
   const y = to ? to.top + to.height / 2 - (top + size / 2) : innerHeight - top;

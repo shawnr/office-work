@@ -1,4 +1,4 @@
-// CONTAINS THE ENDING. Reveal, writing, expedition, crossing, arrival, credits.
+// CONTAINS THE ENDING. Reveal, expedition, crossing, arrival, credits.
 
 import "@fontsource-variable/museomoderno";
 import "@fontsource/kodchasan/500.css";
@@ -8,17 +8,18 @@ import { CTO } from "../core/career";
 import { heard, Story, voyage, VOYAGE_KINDS, type Voyage } from "../core/ending";
 import { Game } from "../core/game";
 import type { Saved } from "../core/game";
-import { ARRIVAL, CROSSING, EXPEDITION, LANDINGS, REVEAL, THANKS, WRITING, type Beat } from "../data/ending";
+import { ARRIVAL, CROSSING, EXPEDITION, LANDINGS, REVEAL, THANKS, type Beat } from "../data/ending";
 import { NAMES } from "../data/requests";
 import { broadcasts } from "../data/broadcasts";
 import { mountBoard } from "./board";
 import { drawField } from "./field";
-import { numberGlyphs, sign, wordGlyph } from "./glyph";
+import { numberGlyphs, wordGlyph } from "./glyph";
 import { setSky } from "./mood";
 import { mountReview } from "./review";
 import { amount } from "./text";
 
 const words: Record<string, string | number> = {};
+let believed: string[] = []; // what is on file at the office
 let credits = 0;
 const fill = (text: string) => text.replace(/\{(\w+)\}/g, (_, word: string) => String(words[word]));
 
@@ -67,7 +68,8 @@ function review(beats: Beat[], onStep: (index: number) => void): Promise<number>
         ...beat.item,
         get transcript() {
           onStep(i);
-          return [fill(beat.text), beat.item.transcript].filter(Boolean).join(" ");
+          const recalled = believed.find((claim) => beat.recalls?.[claim]);
+          return [fill(beat.text), recalled && fill(beat.recalls![recalled]), beat.item.transcript].filter(Boolean).join(" ");
         },
       };
     });
@@ -121,6 +123,7 @@ function expedition(): Promise<Voyage> {
 export async function play(saved?: Saved): Promise<number> {
   const names = [...(saved?.team?.people.map((p) => p.name) ?? []), ...NAMES.slice(0, 3)];
   Object.assign(words, { a: names[0], b: names[1], c: names[2] });
+  believed = Object.values(saved?.findings?.found ?? {}).map((claims) => claims.at(-1)!);
   credits = Math.floor(saved?.credits || 52917);
   requestAnimationFrame(frame);
   setSky(CTO);
@@ -129,18 +132,10 @@ export async function play(saved?: Saved): Promise<number> {
   await panel(`
     <div class="big">${wordGlyph("CTO")}</div>
     <h2>CTO</h2>
-    <p>This is the last promotion. There is something about the items that nobody has told you.</p>`, "Continue");
+    <p>This is the last promotion. There is nobody left to ask, so everybody will ask you.</p>`, "Continue");
   await review(REVEAL, (i) => (progress = i / 12));
 
   document.body.classList.add("unveiled");
-  const digits = credits.toString(6);
-  await panel(`
-    <h2>Your own writing</h2>
-    <p>${WRITING}</p>
-    <div class="signs">${[0, 1, 2, 3, 4, 5].map((n) => `<div>${sign(n)}<b>${n}</b></div>`).join("")}</div>
-    <div class="big">${numberGlyphs(credits)}</div>
-    <p>You have ${amount(credits)} credits. In sixes that is ${digits}, and it has been on your screen the whole time.</p>`, "Continue");
-
   progress = 0.3;
   const plan = await expedition();
   const beats = [...CROSSING.slice(0, heard(plan.years, CROSSING.length - 2)), ...CROSSING.slice(-2)];
@@ -165,7 +160,7 @@ export async function play(saved?: Saved): Promise<number> {
   await panel(`
     <h2 class="closing">${fill(ARRIVAL.at(-1)!.replies[choice])}</h2>
     <p>${fill(THANKS)}</p>
-    <ul>${list.join("")}</ul>`, "Return to your desk");
+    <details><summary>Where they came from</summary><ul>${list.join("")}</ul></details>`, "Return to your desk");
   return choice;
 }
 

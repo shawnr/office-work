@@ -1,8 +1,10 @@
 import { RANKS } from "../src/core/career";
+import { broadcasts } from "../src/data/broadcasts";
 import { closeDialogs, credits, drag, expect, middle, openView, option, ring, startAt, test, tuneByDragging, tuneWithKeys } from "./player";
 
-test("takes answers only once the item is clear, and pays for right ones", async ({ page }) => {
-  await page.goto("./");
+test("takes answers only once the item is clear, and pays for ones the office accepts", async ({ page }) => {
+  // Past the questions that take any answer.
+  await startAt(page, 0, { answered: Object.fromEntries(broadcasts.filter((b) => b.questions[0].finds).map((b) => [b.id, 1])) });
   const message = page.getByRole("status");
   await page.locator("[data-option]").first().click();
   await expect(message).toContainText("not clear yet");

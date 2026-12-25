@@ -108,8 +108,13 @@ button[aria-disabled="true"] { color: var(--soft); border: 1.5px dashed var(--so
 .answers button:nth-child(1), .answers button:nth-child(3) { transform: translateY(-8px); }
 kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 #review [data-sound] { position: absolute; left: 0; top: 0; }
+#review [data-known] { position: absolute; right: 0; top: 0; }
+[data-known] .glyph { font-size: 30px; }
+dialog.known ul { list-style: none; margin: 14px 0 8px; padding: 0 6px; display: grid; gap: 14px; max-height: 46dvh; overflow-y: auto; text-align: center; padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 26px), transparent); }
+dialog.known li > * { display: block; }
+dialog.known s { color: var(--soft); font-size: 0.86em; }
 .quiet, .quiet:active { border: 0; background: none; box-shadow: none; color: var(--soft); }
-#review [data-sound] { display: grid; justify-items: center; gap: 0; padding: 4px 6px; font-size: 13px; line-height: 1.2; }
+#review :is([data-sound], [data-known]:not([hidden])) { display: grid; justify-items: center; gap: 0; padding: 4px 6px; font-size: 13px; line-height: 1.2; }
 [data-sound] svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 [data-sound] svg path:first-child { fill: currentColor; }
 [data-sound][aria-pressed="false"] .waves { display: none; }
@@ -435,11 +440,9 @@ body.unveiled {
 .panel h2 { font-size: 32px; }
 .panel p { margin: 0; }
 .panel .big { font-size: 64px; display: flex; gap: 12px; color: var(--signal); }
-.signs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 18px; margin: 0; }
-.signs div { display: grid; justify-items: center; font-size: 36px; }
-.signs b { font-size: 18px; }
 .panel ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .panel a { color: inherit; }
+.panel summary { cursor: pointer; padding: 8px 16px; color: var(--soft); }
 .voyage { display: grid; gap: 12px; height: 100%; grid-template-rows: auto minmax(380px, 1fr) auto; max-width: 900px; width: 100%; margin: auto; }
 .voyage > p { margin: 0; text-align: center; max-width: 68ch; justify-self: center; }
 .voyage #scripts { display: grid; grid-template-rows: 1fr; }
@@ -470,6 +473,7 @@ body.unveiled {
   .ring, .ending .ring { grid-area: 1 / 1 / span 4; width: min(100%, 66dvh); }
   #review > :not(.ring) { grid-column: 2; }
   #review [data-sound] { inset: auto auto 0 0; }
+  #review [data-known] { inset: auto 0 0 auto; }
   .prices { width: 60dvh; }
   .rank { font-size: 26px; }
   .numerals { display: none; }

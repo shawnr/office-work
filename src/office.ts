@@ -4,10 +4,12 @@ import "@fontsource/kodchasan/700.css";
 import "./style.css";
 import { arrived } from "./core/arrivals";
 import { CTO, DIRECTOR, MANAGER, RANKS, rankProgress, SVP, VP } from "./core/career";
+import { Findings } from "./core/findings";
 import { Game } from "./core/game";
 import { Review } from "./core/review";
 import { save } from "./core/save";
 import { SCRIPTS, type Kind } from "./core/scripts";
+import { CLAIMS, FOLLOW_UPS } from "./data/findings";
 import { TECHS } from "./data/projects";
 import { broadcasts } from "./data/broadcasts";
 import { saved, store } from "./store";
@@ -15,6 +17,7 @@ import { mountBoard } from "./ui/board";
 import { drawField } from "./ui/field";
 import { numberGlyphs, wordGlyph } from "./ui/glyph";
 import { lobePath } from "./ui/shape";
+import { mountKnown } from "./ui/known";
 import { setSky } from "./ui/mood";
 import { mountMarket } from "./ui/market";
 import { mountPeople } from "./ui/people";
@@ -120,24 +123,32 @@ for (const button of document.querySelectorAll<HTMLElement>("nav button")) {
   });
 }
 
+const findings = new Findings(broadcasts.map((b) => b.id), FOLLOW_UPS, game.findings);
 const items = new Review(
   Math.random,
   broadcasts.map((b) => b.questions),
   broadcasts.map((b) => game.answered[b.id] ?? 0),
   arrived(broadcasts, game.merit),
   broadcasts.map((b) => b.kind),
+  findings,
 );
 const review = mountReview(
   find("#review"),
   items,
   broadcasts,
-  (right, id) => {
-    game.reviewed(right, id);
+  (accepted, id) => {
+    const { learned, disagreed } = items;
+    if (learned) say(`${learned.before ? "Corrected. We now know this:" : "Added to what we know:"} ${CLAIMS[learned.claim]}`);
+    else if (disagreed) say("That does not agree with what we know. It has been noted.");
+    known.draw();
+    game.findings = findings.save();
+    game.reviewed(accepted, id);
     items.arrived = arrived(broadcasts, game.merit);
     persist();
   },
   say,
 );
+const known = mountKnown(find("#review"), findings);
 const board = mountBoard(find("#scripts"), game, broadcasts, say, persist);
 const people = mountPeople(find("#people"), game, (person) => {
   showView("people");

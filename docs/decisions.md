@@ -13,7 +13,7 @@
 - **The look is distinctive.** Players take it for a futuristic game interface and learn at the end that it is an alien one. No orange, very little teal. Greens and purples are good.
 - **Each promotion adds a system or deepens one.** Table below.
 - **Work continues while the game is closed**, up to 8 hours, with a report on return.
-- **Reviewing by hand always pays.** Each right answer also earns five seconds of what the board makes, so it still matters at SVP.
+- **Reviewing by hand always pays.** Each accepted answer also earns five seconds of what the board makes, so it still matters at SVP.
 - **No firing and no game over.** Mistakes slow things down and get noted.
 - **Never show a body.** Time off requests, HR policies and small talk are slightly wrong, more so at each rank.
 
@@ -51,7 +51,7 @@ Players see real people from the start, so the footage can't be the secret. They
 ## How the interface hints at its makers
 
 - Everything has three lobes, and every question has three answers.
-- The writing has three arms with six possible marks each. It is a working base six number system, and it runs under the credits counter all game. The ending can translate it.
+- The writing has three arms with six possible marks each. It is a working base six number system, and it runs under the credits counter all game. Nothing in the game points this out.
 - Queues hold six. Levels go to six. The tuning ring has 36 ticks.
 - Nothing is square. A dialog grows a skin around its contents (`src/ui/modal.ts`), and buttons swell like seeds. The one solid purple button on a screen is the way forward.
 - Text arrives as office signs and settles into letters (`src/ui/reveal.ts`). It is plain text again within two seconds, for screen readers.
@@ -87,16 +87,30 @@ Claude's calls on December 25, 2026, after Shawn asked for more kinds of media a
 4. **Repeats.** An item that comes back asks its next question.
 5. **Tone.** The questions are sincere. They come from somebody who has never had a body like ours and is trying to be polite. No jokes that wink.
 
+## Accepted answers, and what the office knows
+
+Shawn's call on December 25, 2026. The details are Claude's.
+
+1. **Answers are accepted or refused. None is right or wrong.** The office takes whatever somebody who has never met a person could believe from the picture. A refused answer pays nothing and is noted. Most questions take one or two of the three.
+2. **Some answers go on file.** There are 13 subjects, such as why they walk like that on the moon. Every answer to those is accepted, and becomes something the office knows.
+3. **Later items ask about it as if it were settled.** "They are sad" leads to "What has made this one so sad?" An answer that disagrees with the file is refused, even when it is true. Old items sometimes come back early to ask.
+4. **A few beliefs get corrected** by something in a later item, and the correction can be just as wrong. The game never says what the true answer was.
+5. **"We know" on the Review screen** lists what is on file, with corrected lines crossed out.
+
+The beliefs and their questions are in `src/data/findings.ts`. A new one needs a question that starts it and at least two later items that build on it.
+
 ## The ending, rough version
 
 Claude's calls on December 25, 2026, and Shawn can change any of them. The words are in `src/data/ending.ts`.
 
-1. **Reveal.** Three familiar items come back with the truth beside them. The last question is "How many arms do you have?", and all three answers are "Three".
-2. **Writing.** The interface changes to its own dark colors, and the marks under the credits are translated. Three arms with two fingers each is why it counts in sixes.
+**It never explains itself.** Shawn's call on December 25, 2026. It should dawn on players that they are the aliens. The writing, the numbers and the bodies are there to be noticed, nobody is told about them, and it is fine if some players miss some of it.
+
+1. **Reveal.** Three familiar items come back. A colleague is packing to go and see them, and has been practicing a wave. The last question is which arm to use: the left, the right or the middle.
+2. **Colors.** The interface changes to its own dark colors, and nobody mentions it.
 3. **Expedition.** The last board uses the same Scripts, and the item is a ship. Folding makes it faster and less certain, Enlarge takes six people. Three of the player's own people go.
 4. **Crossing.** Back at the first screen, signals arrive year by year. Then an old civil defense film repeats on every channel, and then there is nothing to tune to.
-5. **Arrival.** Real footage from Operation Cue, a 1955 US government film of a town built for a bomb test. Two of the questions are ones the player has answered before.
-6. **Last choice.** Keep filing, send the signals back, or stop listening. None is scored. The credits list every real recording.
+5. **Arrival.** Real footage from Operation Cue, a 1955 US government film of a town built for a bomb test. Two of the questions are ones the player has answered before. What the three do there depends on what the office believes, so a player who said that they lie down to practice being dead will see it again.
+6. **Last choice.** Keep filing, send the signals back, or stop listening. None is scored. The credits list every real recording, folded away.
 
 It opens when a player turns on the last technology as SVP. The ending is a separate download, so the office's own code says nothing about it. Afterward the player returns to the same office in its new colors. The footage and the source are public, as with the rest of the repo.
 

@@ -198,7 +198,7 @@ export const TALKS: Talk[] = [
     says: "I saw you outside of work. I did not know what to do, so I lay down.",
     replies: [
       ["I saw you too", "Dorrit asks if it looked natural. You say that it did."],
-      ["You could have waved", "Dorrit thought of that. Both arms were under Dorrit."],
+      ["You could have waved", "Dorrit thought of that. All of the arms were under Dorrit."],
       ["That was not me", "Dorrit is relieved. Then Dorrit is not."],
     ],
   },

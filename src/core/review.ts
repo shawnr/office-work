@@ -1,4 +1,7 @@
 // The manual job: turn the ring until an item is clear, then answer its question.
+// No answer is right or wrong. The office accepts what it finds believable.
+
+import { Findings, type FollowUp, type Learned } from "./findings";
 
 export const TOLERANCE = 9; // degrees either side of the target that count as clear
 export const FALLOFF = 100; // degrees from the target at which an item is all noise
@@ -6,21 +9,26 @@ export const FALLOFF = 100; // degrees from the target at which an item is all n
 export type Question = {
   ask: string;
   options: [string, string, string];
-  answer: number;
+  accepts: number[]; // the options the office will take
+  finds?: (string | null)[]; // what each option puts on file, if anything. See data/findings.ts
   // Where the three options sit on the picture, from 0 to 1 across and down it.
   marks?: [Mark, Mark, Mark];
   // Three items whose pictures stand in for the options.
   pictures?: [string, string, string];
 };
 export type Mark = [x: number, y: number];
-export type Answer = "unclear" | "wrong" | "right";
+export type Answer = "unclear" | "refused" | "accepted";
 
 const NEXT_UP = 12; // a new item is drawn from this many that are waiting
 const LATEST = 18; // how many of the most recent arrivals go before older ones
+const RETURNS = 1 / 3; // how often an old item comes back early, to ask about something on file
 
 export class Review {
   asset = -1;
   question = 0;
+  followUp?: FollowUp; // asked in place of the item's own question
+  disagreed = false; // the last answer was refused for not matching what is on file
+  learned: Learned | null = null; // what the last answer changed on file
   target = 0;
   // Only the first `arrived` items can be shown. The rest are still on their way.
   arrived: number;
@@ -34,6 +42,7 @@ export class Review {
     readonly times: number[] = questions.map(() => 0),
     arrived = questions.length,
     private kinds: string[] = [], // what each item is, so the same kind doesn't come twice in a row
+    readonly findings = new Findings(),
   ) {
     this.arrived = arrived;
     this.next(0);
@@ -48,6 +57,8 @@ export class Review {
   // arrived comes round again in a random order. New items change kind each time
   // when they can.
   private choose(): number {
+    const back = this.findings.waiting(this.arrived).filter((i) => i !== this.asset && this.times[i] > 0);
+    if (back.length > 0 && this.random() < RETURNS) return back[this.pick(back.length)];
     const latest = Math.max(0, this.arrived - LATEST);
     const order = Array.from({ length: this.arrived }, (_, i) => (i < this.arrived - latest ? latest + i : this.arrived - 1 - i));
     const fresh = order.filter((i) => this.times[i] === 0 && i !== this.asset).slice(0, NEXT_UP);
@@ -73,13 +84,15 @@ export class Review {
   private next(dial: number) {
     this.asset = this.choose();
     // An item that comes back asks its next question.
-    this.question = this.times[this.asset] % this.questions[this.asset].length;
+    this.followUp = this.findings.next(this.asset);
+    const own = Math.max(0, this.times[this.asset] - this.findings.times(this.asset));
+    this.question = own % this.questions[this.asset].length;
     // Always at least 60 degrees of turning.
     this.target = (dial + 60 + this.pick(241)) % 360;
   }
 
   get current(): Question {
-    return this.questions[this.asset][this.question];
+    return this.followUp?.question ?? this.questions[this.asset][this.question];
   }
 
   // 0 is all noise, 1 is perfectly clear.
@@ -92,9 +105,12 @@ export class Review {
 
   answer(dial: number, option: number): Answer {
     if (this.clarity(dial) < 1) return "unclear";
-    const right = option === this.current.answer;
+    const { accepts, finds } = this.current;
+    const accepted = accepts.includes(option);
+    this.learned = this.findings.answered(this.followUp, accepted ? finds?.[option] : null);
+    this.disagreed = !accepted && !!this.followUp;
     this.times[this.asset] += 1;
     this.next(dial);
-    return right ? "right" : "wrong";
+    return accepted ? "accepted" : "refused";
   }
 }

@@ -2,7 +2,7 @@
 
 import { RANKS, SVP } from "../src/core/career";
 import { broadcasts } from "../src/data/broadcasts";
-import { ARRIVAL, EXPEDITION, REVEAL, WRITING } from "../src/data/ending";
+import { ARRIVAL, EXPEDITION, REVEAL } from "../src/data/ending";
 import { TECHS } from "../src/data/projects";
 import { closeDialogs, expect, expectFits, openView, ring, startAt, test } from "./player";
 import type { Page } from "@playwright/test";
@@ -44,21 +44,17 @@ async function reviewAll(page: Page, name: string) {
 test("plays the ending and goes back to the desk", async ({ page }) => {
   test.setTimeout(90_000);
   const techs = TECHS.filter((t) => t.id !== "way").map((t) => t.id);
-  await startAt(page, SVP, { techs, credits: 1e7 });
+  await startAt(page, SVP, { techs, credits: 1e7, findings: { found: { sleep: ["sleep.practice"] }, asked: [] } });
   await openView(page, "Research");
   await page.getByRole("button", { name: /A way to go there/ }).click();
   await page.getByRole("button", { name: /Turn it on/ }).click();
 
   await page.getByRole("button", { name: "Continue" }).click();
   expect(await reviewAll(page, "1-reveal")).toBeGreaterThan(1);
-  await expect(page.getByRole("heading", { name: "Your own writing" })).toBeVisible();
-  await look(page, "2-writing");
-  await page.getByRole("button", { name: "Continue" }).click();
-
   // The ship can't leave until it has a way there.
   await page.getByRole("button", { name: "Send them" }).click({ force: true });
   await expect(page.locator("#message")).toContainText("Link Intake to File");
-  await look(page, "3-expedition");
+  await look(page, "2-expedition");
 
   const board = page.getByRole("region", { name: "Scripts" });
   for (const [from, to] of [["Intake", "Label"], ["Label", "File"]]) {
@@ -68,9 +64,9 @@ test("plays the ending and goes back to the desk", async ({ page }) => {
   await page.getByRole("button", { name: "Send them" }).click();
 
   const desk = page.getByRole("button", { name: "Return to your desk" });
-  for (const part of ["4-crossing", "5-arrival"]) expect(await reviewAll(page, part)).toBeGreaterThan(1);
+  for (const part of ["3-crossing", "4-arrival"]) expect(await reviewAll(page, part)).toBeGreaterThan(1);
   await expect(page.getByText(`between ${broadcasts[0].year} and ${broadcasts.at(-1)!.year}`)).toBeVisible();
-  await look(page, "6-credits");
+  await look(page, "5-credits");
   await desk.click();
 
   await expect(page.locator("body")).toHaveClass(/unveiled/);
@@ -90,7 +86,7 @@ test("the office downloads nothing that gives the ending away", async ({ page })
   await expect(ring(page)).toBeVisible();
   const code = (await Promise.all(scripts)).join("\n");
   expect(code).toContain(RANKS[0].note);
-  for (const text of [WRITING, EXPEDITION, REVEAL[0].text, REVEAL[1].text, ARRIVAL[0].text]) {
+  for (const text of [EXPEDITION, REVEAL[0].text, REVEAL[1].text, ARRIVAL[0].text]) {
     expect(code.includes(text), text).toBe(false);
   }
 });
