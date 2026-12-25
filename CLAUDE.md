@@ -17,6 +17,7 @@ A web game in TypeScript. An idle office sim with a twist ending. Read `docs/des
 - Every action must work with mouse, touch and keyboard.
 - Nothing the player sees before the CTO rank may mention aliens, Earth or radio. That includes the title, page metadata and link previews.
 - When the save format changes, keep loading old saves.
+- Review answers are accepted or refused, never right or wrong, and the game never explains the twist. See "Accepted answers" in `docs/decisions.md`.
 - Questions and labels are shown to the player. `src/data/broadcasts.test.ts` checks them for words that give the twist away.
 - Broadcasts must come from archive.org items we can treat as public domain. Record the source and the reason in `src/data/broadcasts.ts`.
 - Colors: greens and purples. No orange, very little teal.

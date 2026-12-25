@@ -23,7 +23,7 @@ export function mountReview(
   root: HTMLElement,
   review: Reviewing,
   broadcasts: Broadcast[],
-  onAnswer: (right: boolean, id: string) => void,
+  onAnswer: (accepted: boolean, id: string) => void,
   say: (text: string) => void,
 ) {
   root.innerHTML = `
@@ -132,10 +132,11 @@ export function mountReview(
       say("The item is not clear yet. Keep turning the ring.");
       return;
     }
-    say(result === "right" ? "Filed. Thank you." : "That was not the expected answer. It has been noted.");
-    fly(canvas, result === "right");
-    sound.chime(result === "right" ? [523, 698] : [233, 196]);
-    onAnswer(result === "right", id);
+    const accepted = result === "accepted";
+    say(accepted ? "Filed. Thank you." : "The office cannot accept that. It has been noted.");
+    fly(canvas, accepted);
+    sound.chime(accepted ? [523, 698] : [233, 196]);
+    onAnswer(accepted, id);
     showItem();
   }
 

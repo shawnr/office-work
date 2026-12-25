@@ -1,5 +1,7 @@
+import type { SavedFindings } from "./findings";
 import type { Saved } from "./game";
 import type { SavedNode } from "./pipeline";
+import { CLAIMS } from "../data/findings";
 import { TECHS } from "../data/projects";
 import { TALKS } from "../data/talk";
 import { KINDS, MAX_LEVEL, SCRIPTS } from "./scripts";
@@ -36,6 +38,15 @@ function areNodes(nodes: unknown): nodes is SavedNode[] {
   );
 }
 
+// Keeps the claims we still know, and drops a file that is damaged.
+function readFindings(data: { found?: unknown; asked?: unknown } | undefined): SavedFindings | undefined {
+  if (typeof data?.found !== "object" || data.found === null || !Array.isArray(data.asked)) return undefined;
+  const found = Object.entries(data.found)
+    .map(([topic, claims]) => [topic, Array.isArray(claims) ? claims.filter((c) => Object.hasOwn(CLAIMS, c)) : []] as const)
+    .filter(([, claims]) => claims.length > 0);
+  return { found: Object.fromEntries(found), asked: data.asked.filter((key) => typeof key === "string") };
+}
+
 const FIRST_TALKS = ("hello card weekend again hands tall chair cake look mothers joke half outside howareyou laugh "
   + "handsagain wages letter tired goodbye").split(" ");
 
@@ -60,6 +71,8 @@ export function load(store: Store): Saved | undefined {
         if (talks) saved.talks = Object.fromEntries(TALKS.filter((t) => [0, 1, 2].includes(talks[t.id])).map((t) => [t.id, talks[t.id]]));
         if ([0, 1, 2].includes(data.ended)) saved.ended = data.ended;
         if (isCounts(answered)) saved.answered = answered;
+        const findings = readFindings(data.findings);
+        if (findings) saved.findings = findings;
         if (data.roomy === true) saved.roomy = true;
         return saved;
       }

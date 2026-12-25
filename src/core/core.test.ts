@@ -294,7 +294,7 @@ describe("team", () => {
 });
 
 describe("review", () => {
-  const ask = (answer: number): Question => ({ ask: "?", options: ["a", "b", "c"], answer });
+  const ask = (option: number): Question => ({ ask: "?", options: ["a", "b", "c"], accepts: [option] });
   const review = (count = 4) => {
     let seed = 7;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -311,10 +311,10 @@ describe("review", () => {
   it("only takes answers to clear items", () => {
     const r = review();
     const { asset, target } = r;
-    expect(r.answer(target + 90, r.current.answer)).toBe("unclear");
+    expect(r.answer(target + 90, r.current.accepts[0])).toBe("unclear");
     expect(r.asset).toBe(asset);
-    expect(r.answer(target, r.current.answer)).toBe("right");
-    expect(r.answer(r.target, (r.current.answer + 1) % 3)).toBe("wrong");
+    expect(r.answer(target, r.current.accepts[0])).toBe("accepted");
+    expect(r.answer(r.target, (r.current.accepts[0] + 1) % 3)).toBe("refused");
   });
 
   it("never repeats an item back to back or starts one already clear", () => {
@@ -343,7 +343,7 @@ describe("arrivals", () => {
   });
 
   it("shows only what has arrived, latest first, and nothing twice until all are done", () => {
-    const questions = Array.from({ length: 60 }, () => [{ ask: "?", options: ["a", "b", "c"], answer: 0 } as Question]);
+    const questions = Array.from({ length: 60 }, () => [{ ask: "?", options: ["a", "b", "c"], accepts: [0] } as Question]);
     const r = new Review(Math.random, questions, questions.map(() => 0), 30);
     const seen: number[] = [];
     for (let i = 0; i < 30; i++) {
@@ -359,7 +359,7 @@ describe("arrivals", () => {
   });
 
   it("changes kind from one new item to the next while it can", () => {
-    const questions = Array.from({ length: 18 }, () => [{ ask: "?", options: ["a", "b", "c"], answer: 0 } as Question]);
+    const questions = Array.from({ length: 18 }, () => [{ ask: "?", options: ["a", "b", "c"], accepts: [0] } as Question]);
     const kinds = questions.map((_, i) => (i < 6 ? "sent" : "moving")); // all of one kind first
     const r = new Review(Math.random, questions, questions.map(() => 0), 18, kinds);
     for (let i = 0; i < 6; i++) {

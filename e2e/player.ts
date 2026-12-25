@@ -8,6 +8,7 @@ import { tidy } from "../src/core/layout";
 import { Review } from "../src/core/review";
 import { save } from "../src/core/save";
 import { broadcasts } from "../src/data/broadcasts";
+import { FOLLOW_UPS } from "../src/data/findings";
 
 const SMALLEST_TARGET = 24; // pixels each way, the WCAG 2.2 AA minimum
 
@@ -168,12 +169,15 @@ export async function tuneByDragging(page: Page) {
   expect(await isClear(page)).toBe(true);
 }
 
-// Which of the three answers is right, or wrong, for the item on screen.
-export async function option(page: Page, right: boolean): Promise<number> {
+// An answer the office takes, or one it does not, for the item on screen.
+export async function option(page: Page, accepted: boolean): Promise<number> {
   // Not innerText, which is laid out: each word is its own box while it arrives.
   const ask = await page.locator("#review [data-ask]").textContent();
   const options = await page.locator("#review [data-option] span").allInnerTexts();
-  const question = broadcasts.flatMap((b) => b.questions).find((q) => q.ask === ask && q.options.join() === options.join());
+  const all = [...broadcasts.flatMap((b) => b.questions), ...FOLLOW_UPS.map((f) => f.question)];
+  const question = all.find((q) => q.ask === ask && q.options.join() === options.join());
   expect(question, `"${ask}" is in the broadcast data`).toBeTruthy();
-  return right ? question!.answer : (question!.answer + 1) % 3;
+  const found = [0, 1, 2].find((i) => question!.accepts.includes(i) === accepted);
+  expect(found, `"${ask}" has an answer that is ${accepted ? "accepted" : "refused"}`).toBeDefined();
+  return found!;
 }

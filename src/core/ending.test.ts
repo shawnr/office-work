@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ARRIVAL, CROSSING, EXPEDITION, LANDINGS, REVEAL } from "../data/ending";
+import { CLAIMS } from "../data/findings";
 import { heard, Story, voyage, VOYAGE_KINDS } from "./ending";
 import { Pipeline } from "./pipeline";
 import type { Kind } from "./scripts";
@@ -46,7 +47,7 @@ describe("voyage", () => {
 });
 
 describe("story", () => {
-  const beats = [REVEAL[0], CROSSING.at(-1)!, REVEAL[2]];
+  const beats = [CROSSING[2], CROSSING.at(-1)!, REVEAL[2]];
   // Finds the dial setting where an item is clear.
   const tune = (story: Story) => {
     let dial = 0;
@@ -54,12 +55,12 @@ describe("story", () => {
     return dial % 360;
   };
 
-  it("plays every item in order, right or wrong, and then stops", () => {
+  it("plays every item in order, accepted or refused, and then stops", () => {
     const story = new Story(beats);
-    expect(story.answer(tune(story), 0)).toBe("wrong");
+    expect(story.answer(tune(story), 1)).toBe("refused");
     expect(story.asset).toBe(1);
-    expect(story.answer(tune(story), 2)).toBe("right");
-    expect(story.answer(tune(story), 1)).toBe("right");
+    expect(story.answer(tune(story), 2)).toBe("accepted");
+    expect(story.answer(tune(story), 1)).toBe("accepted");
     expect(story.done).toBe(true);
     expect(story.answered).toEqual({ step: 2, option: 1 });
     expect(story.answer(0, 1)).toBe("unclear");
@@ -80,7 +81,8 @@ it("has a file, a source and words for every item in the ending", () => {
       expect(existsSync(`public/broadcasts/${beat.item.file}`), beat.item.file).toBe(true);
       expect(beat.item.source).toMatch(/^https:\/\/archive\.org\/details\//);
     }
-    for (const text of [beat.text, ...beat.replies]) {
+    for (const claim of Object.keys(beat.recalls ?? {})) expect(CLAIMS).toHaveProperty([claim]);
+    for (const text of [beat.text, ...beat.replies, ...Object.values(beat.recalls ?? {})]) {
       for (const [, word] of text.matchAll(/\{(\w+)\}/g)) expect(["a", "b", "c", "years", "landing"]).toContain(word);
     }
   }
