@@ -7,6 +7,7 @@ import { CTO, DIRECTOR, RANKS, SR_DIRECTOR, SR_MANAGER, SVP, VP } from "./career
 import { Game, type Saved } from "./game";
 import { Market } from "./market";
 import { PROJECT_LIMIT, Projects } from "./projects";
+import { sampleOffice } from "./sample";
 import { load, save } from "./save";
 
 const at = (rank: number, more: Partial<Saved> = {}) => {
@@ -158,5 +159,13 @@ it("only recalls talks that came before", () => {
     expect(replies.length).toBe(3);
     if (i > 0) expect(rank).toBeGreaterThanOrEqual(TALKS[i - 1].rank);
     if (typeof says !== "string") expect(TALKS.slice(0, i).some((t) => t.id === says.recall)).toBe(true);
+  });
+});
+
+it("makes a sample office that works at every rank", () => {
+  RANKS.forEach((_, rank) => {
+    const game = new Game(sampleOffice(rank, 0));
+    expect(game.rank).toBe(rank);
+    if (rank > 0) expect(game.board.rate().credits).toBeGreaterThan(0);
   });
 });

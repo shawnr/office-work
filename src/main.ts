@@ -2,10 +2,9 @@
 // Each is its own download, so the office's code says nothing about the ending.
 // `VITE_ENDING=1 npm run dev` plays the ending alone.
 import { CTO, rankFor } from "./core/career";
-import { load, save } from "./core/save";
+import { save } from "./core/save";
+import { saved, store } from "./store";
 
-const store = () => localStorage;
-const saved = load(store);
 const alone = import.meta.env.VITE_ENDING;
 
 if (alone || (saved && rankFor(saved.merit) === CTO && saved.ended === undefined)) {

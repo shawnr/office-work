@@ -6,10 +6,11 @@ import { arrived } from "./core/arrivals";
 import { CTO, DIRECTOR, MANAGER, RANKS, rankProgress, SVP, VP } from "./core/career";
 import { Game } from "./core/game";
 import { Review } from "./core/review";
-import { load, save } from "./core/save";
+import { save } from "./core/save";
 import { SCRIPTS, type Kind } from "./core/scripts";
 import { TECHS } from "./data/projects";
 import { broadcasts } from "./data/broadcasts";
+import { saved, store } from "./store";
 import { mountBoard } from "./ui/board";
 import { drawField } from "./ui/field";
 import { numberGlyphs, wordGlyph } from "./ui/glyph";
@@ -67,8 +68,6 @@ const field = find<HTMLCanvasElement>("#field");
 const dialog = find<HTMLDialogElement>("dialog"); // news. A visitor brings their own
 const message = find<HTMLElement>("#message");
 
-const store = () => localStorage;
-const saved = load(store);
 const game = new Game(saved);
 let canSave = true;
 let spoken = 0; // when the message last changed

@@ -6,6 +6,7 @@ A web game in TypeScript. An idle office sim with a twist ending. Read `docs/des
 
 - `npm install`, then `npm run dev` to play locally.
 - `VITE_ENDING=1 npm run dev` plays only the ending.
+- Add `?rank=9` to the address, from 1 to 12, to open a sample office at that rank. It leaves the real save alone. 12 plays the ending.
 - `npm test` runs the logic tests.
 - `npm run test:play` builds the game and plays it in a phone and a desktop browser. The tests are in `e2e/`, and pictures of every screen land in `screens/`. The first time on a new machine, run `npx playwright install chromium`.
 - `npm run build` type checks and writes static files to `dist/`.
