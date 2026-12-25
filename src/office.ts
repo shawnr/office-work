@@ -6,11 +6,13 @@ import { MANAGER, RANKS, rankProgress } from "./core/career";
 import { Game } from "./core/game";
 import { Review } from "./core/review";
 import { load, save } from "./core/save";
-import { SCRIPTS } from "./core/scripts";
+import { SCRIPTS, type Kind } from "./core/scripts";
 import { broadcasts } from "./data/broadcasts";
 import { mountBoard } from "./ui/board";
 import { drawField } from "./ui/field";
 import { numberGlyphs, wordGlyph } from "./ui/glyph";
+import { lobePath } from "./ui/shape";
+import { setSky } from "./ui/mood";
 import { mountPeople } from "./ui/people";
 import { mountReview } from "./ui/review";
 import { amount, duration } from "./ui/text";
@@ -31,12 +33,19 @@ document.querySelector("#app")!.innerHTML = `
     <section id="scripts" aria-label="Scripts"></section>
   </main>
   <nav aria-label="Views">
-    <button type="button" data-view="review">Review</button>
-    <button type="button" data-view="people">People<span data-waiting></span></button>
-    <button type="button" data-view="scripts">Scripts</button>
+    ${["Review", "People", "Scripts"].map((name) =>
+      `<button type="button" data-view="${name.toLowerCase()}">${wordGlyph(name)}<span>${name}</span><b data-badge hidden></b></button>`).join("")}
   </nav>
   <p id="message" role="status"></p>
-  <dialog><div data-dialog-glyph></div><h2></h2><p></p><form method="dialog"><button>Continue</button></form></dialog>`;
+  <dialog>
+    <svg class="rings" viewBox="-200 -200 400 400" aria-hidden="true">${Array.from({ length: 9 }, (_, i) =>
+      `<path pathLength="1" style="--i:${i}" d="${lobePath(66 + i * 15, 0.09, -Math.PI / 2 + i * 0.05)}"/>`).join("")}</svg>
+    <div data-dialog-glyph></div>
+    <h2></h2>
+    <p></p>
+    <ul data-new></ul>
+    <form method="dialog"><button>Continue</button></form>
+  </dialog>`;
 
 const find = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
 const field = find<HTMLCanvasElement>("#field");
@@ -59,9 +68,10 @@ function persist() {
 }
 
 // Dialogs wait their turn, in case a report and a promotion land together.
-const waiting: { title: string; text: string }[] = [];
-function announce(title: string, text: string) {
-  waiting.push({ title, text });
+type News = { title: string; text: string; promotion?: boolean; scripts?: Kind[] };
+const waiting: News[] = [];
+function announce(news: News) {
+  waiting.push(news);
   if (!dialog.open) showNext();
 }
 function showNext() {
@@ -70,6 +80,9 @@ function showNext() {
   find("[data-dialog-glyph]").innerHTML = wordGlyph(next.title);
   dialog.querySelector("h2")!.textContent = next.title;
   dialog.querySelector("p")!.textContent = next.text;
+  dialog.classList.toggle("promotion", !!next.promotion);
+  find("[data-new]").innerHTML = (next.scripts ?? [])
+    .map((kind) => `<li>${wordGlyph(SCRIPTS[kind].name)}<span>${SCRIPTS[kind].name}</span></li>`).join("");
   dialog.showModal();
 }
 dialog.addEventListener("close", showNext);
@@ -122,7 +135,8 @@ const people = mountPeople(find("#people"), game, (person) => {
 }, say, persist);
 
 game.onPromotion = (rank) => {
-  announce(RANKS[rank].title, RANKS[rank].note);
+  const { title, note, unlocks } = RANKS[rank];
+  announce({ title, text: note, promotion: true, scripts: unlocks });
   if (rank === MANAGER) showView("people");
   persist();
 };
@@ -138,7 +152,10 @@ function drawHeader() {
   drawn = key;
   document.body.classList.toggle("scripted", game.rank >= 1);
   document.body.classList.toggle("managed", !!game.team);
-  find("[data-waiting]").textContent = waiting ? ` ${waiting}` : "";
+  setSky(game.rank);
+  const badge = find<HTMLElement>("[data-view=people] [data-badge]");
+  badge.hidden = waiting === 0;
+  badge.textContent = String(waiting);
   find("[data-rank]").textContent = rank;
   find("[data-rank-glyph]").innerHTML = wordGlyph(rank);
   find("[data-credits]").textContent = amount(game.credits);
@@ -151,10 +168,10 @@ function reportAway(seconds: number) {
   const away = game.away(seconds);
   persist();
   if (seconds >= REPORT_AFTER && away.filed > 0) {
-    announce(
-      "While you were away",
-      `Your Scripts filed ${amount(away.filed)} items in ${duration(away.seconds)} and earned ${amount(away.credits)} credits.`,
-    );
+    announce({
+      title: "While you were away",
+      text: `Your Scripts filed ${amount(away.filed)} items in ${duration(away.seconds)} and earned ${amount(away.credits)} credits.`,
+    });
   }
 }
 
@@ -162,7 +179,7 @@ showView("review");
 if (saved?.seen) reportAway((Date.now() - saved.seen) / 1000);
 say(RANKS[game.rank].note);
 if (game.team && !saved?.team) {
-  announce("Your people", RANKS[MANAGER].note);
+  announce({ title: "Your people", text: RANKS[MANAGER].note });
   showView("people");
 }
 
