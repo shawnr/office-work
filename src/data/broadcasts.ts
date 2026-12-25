@@ -519,7 +519,7 @@ export const broadcasts: Broadcast[] = [
     questions: [
       { ask: "What is stored in the arms?", options: ["Meat", "Water", "Eggs"], answer: 0 },
       { ask: "Which part is this one proud of?", options: ["The curtain", "The floor", "All of it"], answer: 2 },
-      { ask: "Which of these is for sitting?", options: ["1", "2", "3"], answer: 2, marks: [[0.52, 0.12], [0.86, 0.12], [0.5, 0.86]] },
+      { ask: "Which of these is for sitting?", options: ["1", "2", "3"], answer: 2, marks: [[0.52, 0.12], [0.82, 0.33], [0.5, 0.86]] },
     ],
   },
   {

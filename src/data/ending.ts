@@ -155,4 +155,4 @@ export const WRITING =
 export const EXPEDITION =
   "{a}, {b} and {c} have asked to go and meet them. The item is their ship. Intake takes it in, and File sets it down on Earth. The Scripts in between do what they have always done.";
 export const THANKS =
-  "Everything you filed was real. People made these recordings between 1906 and 1971, and they belong to everyone now.";
+  "Everything you filed was real. People made these recordings between {first} and {last}, and they belong to everyone now.";

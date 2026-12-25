@@ -2,11 +2,14 @@
 // When a screen changes how it is played, change it here.
 
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
-import { RANKS } from "../src/core/career";
+import { RANKS, SVP } from "../src/core/career";
 import { Game, type Saved } from "../src/core/game";
 import { tidy } from "../src/core/layout";
+import { Review } from "../src/core/review";
 import { save } from "../src/core/save";
 import { broadcasts } from "../src/data/broadcasts";
+
+const SMALLEST_TARGET = 24; // pixels each way, the WCAG 2.2 AA minimum
 
 type Point = { x: number; y: number };
 
@@ -49,6 +52,27 @@ export async function startAt(page: Page, rank: number, more: Partial<Saved> = {
   await page.goto("./");
 }
 
+// Opens the desk with one item on the screen, asking one of its questions.
+// The game picks items by chance, so this finds a chance that picks this one.
+export async function startWith(page: Page, id: string, question = 0) {
+  const target = broadcasts.findIndex((b) => b.id === id);
+  const times = broadcasts.map((b, i) => (i === target ? question : b.questions.length));
+  const chances = Array.from({ length: 5000 }, (_, i) => i / 5000);
+  const chance = chances.find((c) => {
+    const review = new Review(() => c, broadcasts.map((b) => b.questions), [...times], broadcasts.length, broadcasts.map((b) => b.kind));
+    return review.asset === target;
+  });
+  expect(chance, `${id} can come up`).toBeDefined();
+  await page.addInitScript((c) => (Math.random = () => c), chance!);
+  const answered = Object.fromEntries(broadcasts.map((b, i) => [b.id, times[i]]));
+  await startAt(page, SVP, { answered });
+  await closeDialogs(page);
+  await openView(page, "Review");
+  const { ask } = broadcasts[target].questions[question];
+  await expect(page.locator("#review [data-ask]")).toHaveText(ask);
+  return broadcasts[target].questions[question];
+}
+
 export const credits = async (page: Page) => Number((await page.locator("[data-credits]").innerText()).replace(/\D/g, ""));
 export const ring = (page: Page) => page.getByRole("slider", { name: "Tune" });
 export const isClear = async (page: Page) => (await ring(page).getAttribute("aria-valuetext")) === "Clarity 100 percent";
@@ -58,9 +82,40 @@ export async function closeDialogs(page: Page) {
   while (await button.isVisible()) await button.click();
 }
 
+// Nothing runs off the side, and every button can be tapped and has a name.
+export async function expectFits(page: Page, view: string) {
+  const found = await page.evaluate((smallest) => {
+    const buttons = [...document.querySelectorAll<HTMLElement>("button, [role=slider]")].filter((b) => b.checkVisibility());
+    // A row that slides sideways may hold buttons that are off to one side.
+    const slides = (b: HTMLElement) => {
+      for (let e = b.parentElement; e && e !== document.body; e = e.parentElement) {
+        if (/auto|scroll/.test(getComputedStyle(e).overflowX) && e.scrollWidth > e.clientWidth) return true;
+      }
+      return false;
+    };
+    const name = (b: HTMLElement) => b.getAttribute("aria-label") || b.innerText;
+    return {
+      sideways: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      // The board can be dragged and the shop slides, so those may run past the edge.
+      outside: buttons.filter((b) => !b.closest(".board, .shop")).filter((b) => {
+        const box = b.getBoundingClientRect();
+        return (box.left < -1 || box.right > innerWidth + 1) && !slides(b);
+      }).map(name),
+      tiny: buttons.filter((b) => {
+        const box = b.getBoundingClientRect();
+        return box.width < smallest || box.height < smallest;
+      }).map(name),
+      unnamed: buttons.filter((b) => !name(b).trim()).map((b) => b.outerHTML),
+    };
+  }, SMALLEST_TARGET);
+  expect(found, view).toEqual({ sideways: false, outside: [], tiny: [], unnamed: [] });
+}
+
 // Large screens show some views side by side, so a view may have no button.
 export async function openView(page: Page, name: string) {
   const button = page.getByRole("navigation").getByRole("button", { name });
+  // Neither is there until the game draws its first frame.
+  await expect(button.or(page.getByRole("region", { name })).first()).toBeVisible();
   if (await button.isVisible()) await button.click();
 }
 

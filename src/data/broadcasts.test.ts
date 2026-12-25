@@ -24,7 +24,8 @@ it("has the files, sources and answers every item needs", () => {
       expect(new Set(q.options).size).toBe(3);
       expect(q.options[q.answer]).toBeTruthy();
       if (q.marks) expect(hasPicture(b.kind), b.id).toBe(true);
-      for (const at of q.marks?.flat() ?? []) expect(at > 0.05 && at < 0.95, b.id).toBe(true);
+      // Pictures are square, and the opening shows a circle in the middle of them.
+      for (const [x, y] of q.marks ?? []) expect(Math.hypot(x - 0.5, y - 0.5) * 2.2, `${b.id} mark`).toBeLessThan(1);
       for (const id of q.pictures ?? []) expect(existsSync(`public/broadcasts/thumbs/${id}.jpg`), id).toBe(true);
     }
   }
