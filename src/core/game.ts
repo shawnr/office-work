@@ -28,7 +28,7 @@ export type Saved = {
   projects?: SavedProjects; // from Director
   market?: SavedMarket; // from VP
   techs?: string[]; // from SVP
-  talks?: number[]; // what the player said to each visitor, in the order of TALKS
+  talks?: Record<string, number>; // what the player said to each visitor, by the talk's id
   ended?: number; // the last choice, once the ending has been played
   answered?: Record<string, number>; // times each item was answered by hand, by id
   roomy?: boolean; // places are on the large board. Older saves are laid out again
@@ -47,7 +47,7 @@ export class Game {
   projects?: Projects;
   market?: Market;
   techs: string[] = [];
-  talks: number[] = [];
+  talks: Record<string, number> = {};
   private peace = 0; // seconds since the last visitor
   ended?: number;
   answered: Record<string, number> = {};
@@ -69,7 +69,7 @@ export class Game {
     if (this.rank >= DIRECTOR) this.projects = new Projects(this.random, saved?.projects);
     if (this.rank >= VP) this.market = new Market(saved?.market);
     this.techs = [...(saved?.techs ?? [])];
-    this.talks = [...(saved?.talks ?? [])];
+    this.talks = { ...saved?.talks };
     this.ended = saved?.ended;
     this.team?.seat(this.board.nodes);
     this.tune();
@@ -112,7 +112,7 @@ export class Game {
 
   // Who is standing by the desk, if anyone, and for how long.
   get visitor(): { talk: Talk; waited: number } | undefined {
-    const talk = TALKS[this.talks.length];
+    const talk = TALKS.find((t) => !(t.id in this.talks));
     if (!talk || this.rank < talk.rank || this.peace < VISIT_AFTER) return undefined;
     return { talk, waited: this.peace - VISIT_AFTER };
   }
@@ -120,12 +120,12 @@ export class Game {
   // Some visitors remember what the player said to them before.
   line({ says }: Talk): string {
     if (typeof says === "string") return says;
-    return says.lines[this.talks[TALKS.findIndex((t) => t.id === says.recall)]];
+    return says.lines[this.talks[says.recall] ?? 0];
   }
 
   reply(choice: number): string {
     const { talk } = this.visitor!;
-    this.talks.push(choice);
+    this.talks[talk.id] = choice;
     this.peace = 0;
     return talk.replies[choice][1];
   }
@@ -298,7 +298,7 @@ export class Game {
     return {
       credits, merit, filed, errors, answered, nodes: this.board.save(),
       team: this.team?.save(), projects: this.projects?.save(), market: this.market?.save(),
-      techs: [...techs], talks: [...talks], ended, roomy: true, seen: now,
+      techs: [...techs], talks: { ...talks }, ended, roomy: true, seen: now,
     };
   }
 }

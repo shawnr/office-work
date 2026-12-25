@@ -67,7 +67,7 @@ Claude's calls on December 25, 2026, and Shawn can change any of them.
 
 ## Colleagues
 
-Dorrit, Halm and Bevin stop by the desk from Associate up. They are in `src/data/talk.ts`, in order, about one every two minutes while a rank has any left. They wait at the bottom of the screen, never leave, and remember some answers. Talking to them pays nothing.
+Dorrit, Halm and Bevin stop by the desk from Associate up. They are in `src/data/talk.ts`, in order, about one every two minutes while a rank has any left. They wait at the bottom of the screen, never leave, and remember some answers. Talking to them pays nothing. Some visits are played: a narrow corridor, a lift, a badge to read, a handshake, applause and a group photo. They are in `src/ui/acts.ts`. Every way they can go has its own result, and none of them can be lost.
 
 ## The review items
 

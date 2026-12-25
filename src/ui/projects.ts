@@ -16,9 +16,11 @@ export function mountProjects(root: HTMLElement, game: Game, say: (text: string)
     <p class="lead">The first three share the work your Scripts file. Choose one to put it first.</p>
     <ol class="projects" aria-label="Projects"></ol>
     <div class="policy" role="group" aria-label="Planner" hidden></div>`;
+  const lead = root.querySelector<HTMLElement>(".lead")!;
   const list = root.querySelector<HTMLElement>(".projects")!;
   const planner = root.querySelector<HTMLElement>(".policy")!;
   const rows = new Map<Project, Row>();
+  let shown: number | undefined;
   let order = "";
   let plannerKey = "";
 
@@ -82,7 +84,15 @@ export function mountProjects(root: HTMLElement, game: Game, say: (text: string)
   return {
     draw() {
       if (!game.projects || root.offsetParent === null) return;
-      const { list: projects } = game.projects;
+      const { list: projects, found } = game.projects;
+      // The last finding stays on the wall until there is another.
+      if (found !== undefined && found !== shown) {
+        shown = found;
+        lead.classList.add("found");
+        lead.innerHTML = "<small></small><span></span>";
+        lead.children[0].textContent = PROJECTS[found].name;
+        lead.children[1].textContent = PROJECTS[found].result;
+      }
       for (const [project, row] of rows) {
         if (projects.includes(project)) continue;
         row.root.parentElement!.remove();
