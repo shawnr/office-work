@@ -1,6 +1,7 @@
 import type { Saved } from "./game";
 import type { SavedNode } from "./pipeline";
 import { KINDS, MAX_LEVEL, SCRIPTS } from "./scripts";
+import { isTeam } from "./team";
 
 const KEY = "office-work.save.v2";
 const KEY_V1 = "office-work.save.v1";
@@ -34,9 +35,12 @@ export function load(store: Store): Saved | undefined {
   try {
     const data = JSON.parse(store().getItem(KEY) ?? "null");
     if (data) {
-      const { credits, merit, filed, errors, nodes, seen } = data;
+      const { credits, merit, filed, errors, nodes, team, seen } = data;
       if ([credits, merit, filed, errors, seen].every(isAmount) && areNodes(nodes)) {
-        return { credits, merit, filed, errors, nodes, seen };
+        const saved: Saved = { credits, merit, filed, errors, nodes, seen };
+        // Saves from before people existed have no team. Those players get a new one.
+        if (isTeam(team)) saved.team = team;
+        return saved;
       }
       return undefined;
     }

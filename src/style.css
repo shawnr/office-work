@@ -98,6 +98,46 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 .shop button { display: flex; align-items: center; gap: 8px; padding: 6px 16px 6px 12px; }
 .shop .glyph { font-size: 24px; }
 
+.node .sitter { position: absolute; left: 14px; top: 10px; width: 28px; height: 28px; font-size: 20px; display: grid; place-items: center; background: var(--leaf); color: #fff; border-radius: 60% 40% 60% 40% / 50% 60% 40% 60%; pointer-events: none; }
+.node .sitter.away { background: var(--shell); color: var(--soft); outline: 1.5px dashed var(--soft); }
+.picking .bud { opacity: 0.25; pointer-events: none; }
+[hidden] { display: none !important; }
+
+#people { display: none; gap: 12px; align-content: center; }
+.request { min-height: 208px; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
+.request h2 { font-size: 22px; max-width: 30ch; }
+.request .calm { font-size: 20px; color: var(--soft); margin: 0; }
+.from { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
+.from .glyph { font-size: 32px; color: var(--signal); }
+.from em { font-style: normal; color: var(--soft); }
+.request .answers button { min-width: 0; transform: none; }
+.pods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pod { position: relative; display: grid; justify-items: center; align-content: start; gap: 1px; min-height: 0; padding: 6px 4px 8px; border-color: transparent; background: none; }
+.pod[aria-disabled="true"] { border-color: transparent; }
+.pod[aria-pressed="true"] { background: var(--shell); border-color: var(--ink); }
+.pod:active { color: var(--ink); background: var(--shell); }
+.pod > svg:first-child { width: 80px; height: 80px; }
+.pod > .glyph { position: absolute; top: 30px; font-size: 32px; }
+.pod path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.pod .outline { fill: var(--shell); }
+.pod .mood { stroke: var(--leaf); stroke-width: 6; stroke-dasharray: 1; }
+.pod .petal { fill: #d9c6f7; stroke-width: 1.5; transform-origin: 0 -37px; transition: transform 0.6s; }
+.pod.away .petal { transform: scale(0.45); }
+.pod.away .outline { stroke-dasharray: 5 5; }
+.pod.away > .glyph { opacity: 0; }
+.pod.asking .petal { fill: #cdf09c; }
+.pod small { font-size: 14px; color: var(--soft); }
+.pod.idle small { color: var(--signal); font-weight: 700; }
+.pod .dots { display: flex; gap: 3px; margin-top: 3px; }
+.pod .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink); }
+.pod .dots i.on { background: var(--ink); }
+.hire .outline { stroke-dasharray: 3 6; fill: transparent; }
+nav [data-view="people"] { display: none; }
+.managed nav { display: flex; }
+.managed nav [data-view="people"] { display: block; }
+.managed[data-view="people"] #people { display: grid; }
+.managed[data-view="people"] #review { display: none; }
+
 nav { display: none; justify-content: center; gap: 10px; padding: 8px; }
 nav button[aria-pressed="true"] { background: var(--ink); color: var(--shell); }
 #message { margin: 0; padding: 6px 28px 18px; min-height: 48px; text-align: center; }
@@ -106,6 +146,12 @@ dialog { border: 2px solid var(--ink); background: var(--shell); color: var(--in
 dialog::backdrop { background: rgb(37 11 69 / 0.5); }
 dialog [data-dialog-glyph] { font-size: 72px; line-height: 1; color: var(--signal); }
 dialog h2 { font-size: 30px; margin-top: 12px; }
+
+@media (min-width: 901px) {
+  /* The board is always visible here, so it needs no button. */
+  nav [data-view="scripts"] { display: none; }
+  .managed nav { justify-content: start; padding-left: 28px; }
+}
 
 @media (max-width: 900px) {
   #app > header { padding: 12px 16px 0; }
@@ -116,9 +162,17 @@ dialog h2 { font-size: 30px; margin-top: 12px; }
   .scripted nav { display: flex; position: sticky; bottom: 0; z-index: 3; order: 1; }
   .details button { flex: 1; padding: 6px 12px; min-height: 44px; }
   .details p { flex-basis: 100%; }
-  .shop button { padding: 4px 12px 4px 8px; min-height: 44px; }
+  .shop { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .shop button { padding: 4px; gap: 4px; min-height: 44px; min-width: 0; font-size: 13.5px; justify-content: center; }
+  .shop .glyph { font-size: 18px; }
   #scripts { grid-template-rows: minmax(330px, 1fr) auto auto; }
-  .scripted[data-view="review"] #scripts, .scripted[data-view="scripts"] #review { display: none; }
+  .scripted:not([data-view="scripts"]) #scripts, .scripted[data-view="scripts"] #review { display: none; }
+  #people { gap: 6px; }
+  .pod { padding: 3px 4px 5px; }
+  .request { min-height: 172px; gap: 10px; }
+  .request h2 { font-size: 19px; }
+  .pod > svg:first-child { width: 72px; height: 72px; }
+  .pod > .glyph { top: 28px; font-size: 26px; }
   .answers { gap: 8px; }
   .answers button { min-width: 0; padding: 8px 14px; }
   .answers kbd { display: none; }

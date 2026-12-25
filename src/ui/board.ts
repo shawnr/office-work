@@ -5,6 +5,7 @@ import type { Game } from "../core/game";
 import { QUEUE_LIMIT, TRAVEL_SECONDS, type Node } from "../core/pipeline";
 import { unlockedKinds } from "../core/career";
 import { MAX_LEVEL, SCRIPTS, type Kind } from "../core/scripts";
+import { help } from "../core/team";
 import type { Broadcast } from "../data/broadcast";
 import { wordGlyph } from "./glyph";
 import { fitCanvas, lobePath, traceLobe } from "./shape";
@@ -25,6 +26,7 @@ type NodeView = {
   progress: SVGPathElement;
   dots: HTMLElement[];
   buds: HTMLButtonElement[];
+  sitter: HTMLElement;
 };
 
 export function mountBoard(
@@ -49,6 +51,7 @@ export function mountBoard(
   const thumbs = new Map<number, HTMLImageElement>();
   let selected: number | null = null;
   let whip: Whip | null = null;
+  let picking: ((node: Node | null) => void) | null = null; // choosing a seat for someone
   let detailsKey = "";
 
   const place = (node: Node): Point => ({
@@ -99,6 +102,18 @@ export function mountBoard(
     }
   }
 
+  function pick(done: (node: Node | null) => void) {
+    picking?.(null);
+    whip = null;
+    selected = null;
+    picking = done;
+  }
+  function finishPick(node: Node | null) {
+    const done = picking;
+    picking = null;
+    done?.(node);
+  }
+
   function nearest(point: Point, except: number): Node | undefined {
     let best: Node | undefined;
     let distance = DROP_DISTANCE;
@@ -122,6 +137,7 @@ export function mountBoard(
         </svg>
         ${wordGlyph(script.name)}
       </button>
+      <span class="sitter" hidden></span>
       <span class="name">${script.name}</span>
       <span class="dots">${node.kind === "intake" ? "" : "<i></i>".repeat(QUEUE_LIMIT)}</span>`;
     const buds = node.outs.map((_, output) => {
@@ -138,6 +154,7 @@ export function mountBoard(
     layer.append(element);
     return {
       root: element, body, buds,
+      sitter: element.querySelector<HTMLElement>(".sitter")!,
       progress: element.querySelector<SVGPathElement>(".progress")!,
       dots: [...element.querySelectorAll<HTMLElement>(".dots i")],
     };
@@ -185,7 +202,7 @@ export function mountBoard(
     let grab: { offset: Point; start: Point; moved: boolean } | null = null;
     let ignoreClick = false;
     body.addEventListener("pointerdown", (event) => {
-      if (whip) return;
+      if (whip || picking) return;
       body.setPointerCapture(event.pointerId);
       const at = place(node);
       const start = local(event);
@@ -214,7 +231,8 @@ export function mountBoard(
         ignoreClick = false;
         return;
       }
-      if (whip) finishLink(node);
+      if (picking) finishPick(node);
+      else if (whip) finishLink(node);
       else selected = selected === node.id ? null : node.id;
     });
     body.addEventListener("keydown", (event) => {
@@ -229,6 +247,7 @@ export function mountBoard(
 
   area.addEventListener("click", (event) => {
     if ((event.target as Element).closest("button")) return;
+    if (picking) finishPick(null);
     if (whip) finishLink(undefined);
     selected = null;
   });
@@ -236,7 +255,9 @@ export function mountBoard(
     if (whip && !whip.dragging) whip.tip = local(event);
   });
   addEventListener("keydown", (event) => {
-    if (event.key !== "Escape" || !whip) return;
+    if (event.key !== "Escape") return;
+    if (picking) finishPick(null);
+    if (!whip) return;
     whip = null;
     say("Link cancelled.");
   });
@@ -290,15 +311,18 @@ export function mountBoard(
 
   function refreshDetails() {
     const node = selected === null ? undefined : game.board.get(selected);
-    const key = node ? `${node.id}.${node.level}.${game.board.count(node.kind)}` : "";
+    const sitter = node && game.team?.sitting(node.id);
+    const faster = node && sitter && sitter.away === 0 ? Math.round(help(sitter, node.kind) * 100) : 0;
+    const key = node ? [node.id, node.level, game.board.count(node.kind), sitter?.name, faster].join() : "";
     if (key !== detailsKey) {
       detailsKey = key;
       if (!node) {
         details.innerHTML = `<p>Drag from the purple bud on one Script to another Script to link them.</p>`;
       } else {
         const script = SCRIPTS[node.kind];
+        const company = !sitter ? "" : faster ? ` ${sitter.name} makes it ${faster}% faster.` : ` ${sitter.name} is away.`;
         details.innerHTML = `
-          <p><strong>${script.name}</strong> Level ${node.level} of ${MAX_LEVEL}. ${script.does}</p>
+          <p><strong>${script.name}</strong> Level ${node.level} of ${MAX_LEVEL}. ${script.does}${company}</p>
           <button type="button" data-upgrade></button>
           <button type="button" data-remove>Remove for ${amount(game.refund(node))}</button>`;
         const upgrade = details.querySelector<HTMLButtonElement>("[data-upgrade]")!;
@@ -347,6 +371,7 @@ export function mountBoard(
   function draw() {
     refreshShop();
     refreshDetails();
+    area.classList.toggle("picking", picking !== null);
     if (area.clientWidth === 0) return;
     const pen = fitCanvas(canvas);
     const styles = getComputedStyle(area);
@@ -368,7 +393,15 @@ export function mountBoard(
       view.root.style.transform = `translate(${at.x}px, ${at.y}px)`;
       view.root.classList.toggle("selected", node.id === selected);
       view.root.classList.toggle("stuck", game.board.isStuck(node) && node.outs.includes(null));
-      view.root.classList.toggle("target", whip !== null && whip.from !== node.id && node.kind !== "intake");
+      view.root.classList.toggle("target", picking !== null || (whip !== null && whip.from !== node.id && node.kind !== "intake"));
+      const sitter = game.team?.sitting(node.id);
+      if (view.sitter.dataset.name !== (sitter?.name ?? "")) {
+        view.sitter.dataset.name = sitter?.name ?? "";
+        view.sitter.hidden = !sitter;
+        view.sitter.innerHTML = sitter ? wordGlyph(sitter.name) : "";
+        view.body.setAttribute("aria-label", SCRIPTS[node.kind].name + (sitter ? `, with ${sitter.name}` : ""));
+      }
+      view.sitter.classList.toggle("away", !!sitter && sitter.away > 0);
       view.progress.style.strokeDashoffset = String(node.busy ? node.left / node.total : 1);
       view.dots.forEach((dot, i) => dot.classList.toggle("on", i < node.queue.length));
 
@@ -430,5 +463,5 @@ export function mountBoard(
     pen.stroke();
   }
 
-  return { draw };
+  return { draw, pick, cancelPick: () => finishPick(null) };
 }
