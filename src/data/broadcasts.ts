@@ -322,6 +322,138 @@ const SOURCES = {
     year: 1950,
     rights: "Archive.org item is marked public domain by the Prelinger Archives.",
   },
+  snack: {
+    source: "https://archive.org/details/lets_make_a_sandwich",
+    title: "Let's Make a Sandwich",
+    year: 1950,
+    rights: "Archive.org item is marked public domain by A/V Geeks.",
+  },
+  table: {
+    source: "https://archive.org/details/GoodTabl1951",
+    title: "Good Table Manners",
+    year: 1951,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives.",
+  },
+  desk: {
+    source: "https://archive.org/details/promotion_bypass",
+    title: "Promotion Bypass",
+    year: 1958,
+    rights: "Archive.org item is marked public domain by A/V Geeks.",
+  },
+  bike: {
+    source: "https://archive.org/details/bicycle_clown",
+    title: "Bicycle Clown",
+    year: 1958,
+    rights: "Archive.org item is marked public domain by A/V Geeks.",
+  },
+  bounce: {
+    source: "https://archive.org/details/BigBounc1960",
+    title: "The Big Bounce",
+    year: 1960,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives.",
+  },
+  fat: {
+    source: "https://archive.org/details/OneGotFa1963",
+    title: "One Got Fat: Bicycle Safety",
+    year: 1963,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives.",
+  },
+  mood: {
+    source: "https://archive.org/details/match_your_mood",
+    title: "Match Your Mood",
+    year: 1968,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives.",
+  },
+  phone: {
+    source: "https://archive.org/details/Televisi1970",
+    title: "Television Commercials: Telephone",
+    year: 1970,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives.",
+  },
+  sharp: {
+    source: "https://archive.org/details/sharp_calculator_2",
+    title: "Sharp ELSI-8 Calculator Commercial",
+    year: 1971,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives. Dated 1970s.",
+  },
+  army: {
+    source: "https://archive.org/details/gov.dod.dimoc.30294",
+    title: "The US Army in Space and Under the Sea",
+    year: 1971,
+    rights: "Archive.org item is marked public domain. Works of the US government have no copyright.",
+  },
+  steps: {
+    source: "https://archive.org/details/gov.archives.arc.1162395",
+    title: "Small Steps, Giant Strides",
+    year: 1973,
+    rights: "Archive.org item is marked public domain. Works of the US government have no copyright.",
+  },
+  teeth: {
+    source: "https://archive.org/details/munchers",
+    title: "The Munchers: A Fable",
+    year: 1973,
+    rights: "Archive.org item is marked public domain by A/V Geeks.",
+  },
+  danger: {
+    source: "https://archive.org/details/ShakeHan1970",
+    title: "Shake Hands With Danger",
+    year: 1975,
+    rights: "Archive.org item is marked public domain by the Prelinger Archives. Dated 1970s.",
+  },
+  sac: {
+    source: "https://archive.org/details/gov.dod.dimoc.51341",
+    title: "SAC: The Global Shield",
+    year: 1980,
+    rights: "Archive.org item is marked public domain. Works of the US government have no copyright.",
+  },
+  back: {
+    source: "https://archive.org/details/gov.wa.lni.v0146",
+    title: "Back Your Back: Back and Muscle Injury Prevention",
+    year: 1992,
+    rights: "Made by the Washington State Department of Labor and Industries. Archive.org item is marked CC0.",
+  },
+  fema: {
+    source: "https://archive.org/details/gov.dhs.fema.usfa.e202",
+    title: "Safety in the After Disaster Environment",
+    year: 2006,
+    rights: "Archive.org item is marked public domain. Works of the US government have no copyright.",
+  },
+  storm: {
+    source: "https://archive.org/details/gov.epa.841-c-06-001",
+    title: "After the Storm",
+    year: 2006,
+    rights: "Made for the US Environmental Protection Agency. Archive.org item is marked CC0.",
+  },
+  iss: {
+    source: "https://archive.org/details/OurWorldSleepingOnBoardTheInternationalSpaceStation",
+    title: "Our World: Sleeping on Board the International Space Station",
+    year: 2010,
+    rights: "NASA video. Works of the US government have no copyright.",
+  },
+  hamC: {
+    source: "https://archive.org/details/SPD-SLRSY-683",
+    title: "Welcome Home, Ham",
+    year: 1961,
+    rights: "NASA photograph. Works of the US government have no copyright.",
+  },
+  bath: {
+    source: "https://archive.org/details/sl3-108-1295",
+    title: "Astronaut Jack Lousma taking hot bath",
+    year: 1973,
+    rights: "NASA photograph. Works of the US government have no copyright.",
+  },
+  suit: {
+    source: "https://archive.org/details/467808main_ax_5_astronaut",
+    title: "AX-5 Astronaut Suit",
+    year: 1988,
+    rights: "NASA photograph. Works of the US government have no copyright.",
+  },
+  tunnel: {
+    source: "https://archive.org/details/GPN-2003-00065",
+    title: "JPL's Hypersonic Wind Tunnel",
+    year: 1959,
+    rights: "NASA photograph. Works of the US government have no copyright.",
+  },
 };
 
 export const broadcasts: Broadcast[] = [
@@ -780,6 +912,24 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "bottles", kind: "moving", file: "bottles.mp4", ...SOURCES.snack,
+    questions: [
+      { ask: "Is there a prize for finishing first?", options: ["No, only the bottle", "Yes", "The smaller one is the prize"], answer: 0 },
+    ],
+  },
+  {
+    id: "embrace", kind: "moving", file: "embrace.mp4", ...SOURCES.love,
+    questions: [
+      { ask: "Is one of them holding the other up?", options: ["Yes, the left one", "Neither needs it", "Yes, the right one"], answer: 1 },
+    ],
+  },
+  {
+    id: "feeding", kind: "moving", file: "feeding.mp4", ...SOURCES.love,
+    questions: [
+      { ask: "Why does this one not feed itself?", options: ["It is on strike", "It is a guest", "It has not learned"], answer: 2 },
+    ],
+  },
+  {
     id: "turtle", kind: "moving", file: "turtle.mp4", ...SOURCES.duck,
     questions: [
       { ask: "Where is the occupant?", options: ["Inside", "Away", "Underneath"], answer: 0 },
@@ -838,6 +988,25 @@ export const broadcasts: Broadcast[] = [
     transcript: "“There was a turtle by the name of Bert, and Bert the Turtle was very alert. When danger threatened him, he never got hurt.”",
     questions: [
       { ask: "What was the turtle?", options: ["Very alert", "Very large", "Very late"], answer: 0 },
+    ],
+  },
+  {
+    id: "bowl", kind: "moving", file: "bowl.mp4", ...SOURCES.table,
+    questions: [
+      { ask: "What is the correct way to empty a bowl?", options: ["Not this one", "This one", "Both ends at once"], answer: 0 },
+    ],
+  },
+  {
+    id: "staring", kind: "moving", file: "staring.mp4", ...SOURCES.table,
+    questions: [
+      { ask: "What does this one want from you?", options: ["It wants you to sit", "It cannot see you", "It wants your soup"], answer: 1 },
+      { ask: "How should you respond to being looked at?", options: ["Look back, briefly", "Close the building", "Lie down"], answer: 0 },
+    ],
+  },
+  {
+    id: "reaching", kind: "moving", file: "reaching.mp4", ...SOURCES.table,
+    questions: [
+      { ask: "What has this one forgotten?", options: ["Its arm", "Its name", "To ask"], answer: 2 },
     ],
   },
   {
@@ -957,6 +1126,30 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "disagree", kind: "moving", file: "disagree.mp4", ...SOURCES.desk,
+    questions: [
+      { ask: "How is this conversation going?", options: ["It is going well", "It is going badly", "It is about to be lunch"], answer: 1 },
+    ],
+  },
+  {
+    id: "standing", kind: "moving", file: "standing.mp4", ...SOURCES.desk,
+    questions: [
+      { ask: "One stands and one sits. Who is taller?", options: ["The one standing, for now", "The one sitting", "The desk"], answer: 0 },
+    ],
+  },
+  {
+    id: "fallen", kind: "moving", file: "fallen.mp4", ...SOURCES.bike,
+    questions: [
+      { ask: "Was this the plan?", options: ["Yes", "It is a kind of rest", "No"], answer: 2 },
+    ],
+  },
+  {
+    id: "wrapped", kind: "moving", file: "wrapped.mp4", ...SOURCES.bike,
+    questions: [
+      { ask: "What is the cloth on the head for?", options: ["It fell", "Decoration", "It is keeping a secret in"], answer: 0 },
+    ],
+  },
+  {
     id: "strapped", kind: "still", file: "strapped.jpg", ...SOURCES.sam,
     questions: [
       { ask: "Did the small one ask to be wrapped?", options: ["No", "Yes", "It signed for it"], answer: 0 },
@@ -968,6 +1161,30 @@ export const broadcasts: Broadcast[] = [
     questions: [
       { ask: "What is this one holding on to?", options: ["Its mother", "A small copy of a large thing", "A meal"], answer: 1 },
       { ask: "Does it know what the object is for?", options: ["No", "Yes", "It built it"], answer: 0 },
+    ],
+  },
+  {
+    id: "tending", kind: "still", file: "tending.jpg", ...SOURCES.tunnel,
+    questions: [
+      { ask: "Who is in charge here?", options: ["The small one in white", "The pipes", "It is not clear"], answer: 2 },
+    ],
+  },
+  {
+    id: "silver", kind: "moving", file: "silver.mp4", ...SOURCES.bounce,
+    questions: [
+      { ask: "What is the large soft thing full of?", options: ["Regret", "Air", "Smaller soft things"], answer: 1 },
+    ],
+  },
+  {
+    id: "sphere", kind: "moving", file: "sphere.mp4", ...SOURCES.bounce,
+    questions: [
+      { ask: "How many people would fit inside?", options: ["None, please do not try", "All of them", "It is full"], answer: 0 },
+    ],
+  },
+  {
+    id: "water", kind: "moving", file: "water.mp4", ...SOURCES.bounce,
+    questions: [
+      { ask: "Who left this on the floor?", options: ["The previous tenant", "It is still arriving", "It was always there"], answer: 2 },
     ],
   },
   {
@@ -990,10 +1207,81 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "greeting", kind: "still", file: "greeting.jpg", ...SOURCES.hamC,
+    questions: [
+      { ask: "What are these two doing with the hands?", options: ["Saying hello", "Measuring", "Arguing over one"], answer: 0 },
+      { ask: "Which one has just been a long way up?", options: ["1", "2", "3"], answer: 1, marks: [[0.75, 0.2], [0.55, 0.52], [0.12, 0.62]] },
+    ],
+  },
+  {
+    id: "huddle", kind: "moving", file: "huddle.mp4", ...SOURCES.fat,
+    questions: [
+      { ask: "What are they keeping from us?", options: ["A plan", "Nothing", "One of them is lost inside"], answer: 0 },
+    ],
+  },
+  {
+    id: "profile", kind: "moving", file: "profile.mp4", ...SOURCES.fat,
+    questions: [
+      { ask: "Is this its first face?", options: ["Yes", "It is its best one", "No, there is another one under it"], answer: 2 },
+    ],
+  },
+  {
+    id: "upset", kind: "moving", file: "upset.mp4", ...SOURCES.fat,
+    questions: [
+      { ask: "What did this one just learn?", options: ["Something bad", "Its own name", "How to swim"], answer: 0 },
+    ],
+  },
+  {
+    id: "dismay", kind: "moving", file: "dismay.mp4", ...SOURCES.fat,
+    questions: [
+      { ask: "Why is it holding its head?", options: ["It is about to throw it", "In case it comes off", "It regrets something"], answer: 2 },
+    ],
+  },
+  {
+    id: "arms", kind: "moving", file: "arms.mp4", ...SOURCES.fat,
+    questions: [
+      { ask: "What are they telling you with the arms?", options: ["How many they are", "Which way they will go", "That they are finished"], answer: 1 },
+    ],
+  },
+  {
+    id: "athlete", kind: "sound", file: "athlete.mp3", ...SOURCES.fat,
+    transcript: "“He's a star athlete, the president of his class, an honor student, and he has the handsomest profile in school. Just look at it, will you?”",
+    questions: [
+      { ask: "What does the voice want you to look at?", options: ["The side of a face", "A school", "A trophy"], answer: 0 },
+      { ask: "Which one is it talking about?", options: ["The one bent over", "The side of the face", "The tangled one"], answer: 1, pictures: ["upset", "profile", "huddle"] },
+    ],
+  },
+  {
+    id: "forgets", kind: "sound", file: "forgets.mp3", ...SOURCES.fat,
+    transcript: "“She's a sweet and lovely girl, but she has a rather poor memory. Sometimes she forgets to brush her teeth. Sometimes she leaves her homework at home.”",
+    questions: [
+      { ask: "What does she forget?", options: ["Her own name", "How to stand", "To brush her teeth"], answer: 2 },
+      { ask: "Which of these would be upset with her?", options: ["The teeth", "The sphere", "The cold box"], answer: 0, pictures: ["molars", "sphere", "cold"] },
+    ],
+  },
+  {
     id: "paper", kind: "still", file: "paper.jpg", ...SOURCES.comp,
     questions: [
       { ask: "What is the standing one holding?", options: ["Paper", "Food", "A tool for digging"], answer: 0 },
       { ask: "How many large machines are beside it?", options: ["None", "One", "Nine"], answer: 1 },
+    ],
+  },
+  {
+    id: "cold", kind: "moving", file: "cold.mp4", ...SOURCES.mood,
+    questions: [
+      { ask: "Is the tall cold box a member of the family?", options: ["No, but it is treated well", "Yes", "It is the eldest"], answer: 0 },
+    ],
+  },
+  {
+    id: "party", kind: "moving", file: "party.mp4", ...SOURCES.mood,
+    questions: [
+      { ask: "The box has been dressed. For what?", options: ["Its burial", "A party", "The winter"], answer: 1 },
+    ],
+  },
+  {
+    id: "four", kind: "moving", file: "four.mp4", ...SOURCES.mood,
+    questions: [
+      { ask: "Are these four the same size as the others?", options: ["No, they are only pictures", "Yes", "They are far away"], answer: 0 },
     ],
   },
   {
@@ -1016,9 +1304,248 @@ export const broadcasts: Broadcast[] = [
     ],
   },
   {
+    id: "dialing", kind: "moving", file: "dialing.mp4", ...SOURCES.phone,
+    questions: [
+      { ask: "How does it know which hole to choose?", options: ["It guesses", "It was told a number", "The hole chooses"], answer: 1 },
+    ],
+  },
+  {
     id: "leaving", kind: "still", file: "leaving.jpg", ...SOURCES.sat,
     questions: [
       { ask: "Which part is leaving?", options: ["The red part", "The water", "The white part"], answer: 2 },
+    ],
+  },
+  {
+    id: "lamp", kind: "moving", file: "lamp.mp4", ...SOURCES.sharp,
+    questions: [
+      { ask: "What is this telling you?", options: ["A warning", "A name", "A number"], answer: 2 },
+    ],
+  },
+  {
+    id: "keys", kind: "moving", file: "keys.mp4", ...SOURCES.sharp,
+    questions: [
+      { ask: "What does this one like to be asked?", options: ["Sums", "How it feels", "Where it is from"], answer: 0 },
+    ],
+  },
+  {
+    id: "cuddled", kind: "moving", file: "cuddled.mp4", ...SOURCES.army,
+    questions: [
+      { ask: "Which one is looking after the other?", options: ["The small one", "The large one", "They take turns"], answer: 1 },
+    ],
+  },
+  {
+    id: "ladder", kind: "moving", file: "ladder.mp4", ...SOURCES.army,
+    questions: [
+      { ask: "Is this one arriving or leaving?", options: ["It is stuck", "It is deciding", "It is going to the water"], answer: 2 },
+    ],
+  },
+  {
+    id: "runner", kind: "moving", file: "runner.mp4", ...SOURCES.steps,
+    questions: [
+      { ask: "What is chasing this one?", options: ["Nothing. It does this", "Its supervisor", "The water"], answer: 0 },
+    ],
+  },
+  {
+    id: "stroll", kind: "moving", file: "stroll.mp4", ...SOURCES.steps,
+    questions: [
+      { ask: "Why do they walk like that?", options: ["They are sad", "They weigh less there", "They are pretending"], answer: 1 },
+    ],
+  },
+  {
+    id: "insect", kind: "moving", file: "insect.mp4", ...SOURCES.steps,
+    questions: [
+      { ask: "Has this one been told it is on film?", options: ["Yes", "It asked for a copy", "No"], answer: 2 },
+    ],
+  },
+  {
+    id: "iris", kind: "moving", file: "iris.mp4", ...SOURCES.steps,
+    questions: [
+      { ask: "What is the dark part in the middle?", options: ["A hole", "A seed", "A mistake"], answer: 0 },
+      { ask: "Is it looking at you?", options: ["Yes", "It cannot see you", "It is thinking of someone else"], answer: 1 },
+    ],
+  },
+  {
+    id: "confetti", kind: "moving", file: "confetti.mp4", ...SOURCES.steps,
+    questions: [
+      { ask: "Somebody is throwing paper. Is this waste?", options: ["Yes", "No, it is praise", "It is the filing"], answer: 1 },
+    ],
+  },
+  {
+    id: "wires", kind: "moving", file: "wires.mp4", ...SOURCES.steps,
+    questions: [
+      { ask: "Is this hair?", options: ["No", "Yes", "It was"], answer: 0 },
+    ],
+  },
+  {
+    id: "molars", kind: "moving", file: "molars.mp4", ...SOURCES.teeth,
+    questions: [
+      { ask: "Where do these normally live?", options: ["In a field", "At the bank", "In a mouth"], answer: 2 },
+      { ask: "Which of these is it afraid of?", options: ["The bandage", "The villain", "The number"], answer: 1, pictures: ["wrapped", "villain", "lamp"] },
+    ],
+  },
+  {
+    id: "ache", kind: "moving", file: "ache.mp4", ...SOURCES.teeth,
+    questions: [
+      { ask: "This tooth has a tooth problem. Can it see a dentist?", options: ["It is the problem", "Yes, on Monday", "It is the dentist"], answer: 0 },
+    ],
+  },
+  {
+    id: "villain", kind: "moving", file: "villain.mp4", ...SOURCES.teeth,
+    questions: [
+      { ask: "Should these trust the dark one?", options: ["Yes", "No", "It is their father"], answer: 1 },
+    ],
+  },
+  {
+    id: "snacks", kind: "moving", file: "snacks.mp4", ...SOURCES.teeth,
+    questions: [
+      { ask: "Where are these going?", options: ["Home", "To work", "To be eaten"], answer: 2 },
+    ],
+  },
+  {
+    id: "brushes", kind: "moving", file: "brushes.mp4", ...SOURCES.teeth,
+    questions: [
+      { ask: "What are the long things for?", options: ["For cleaning each other", "For war", "For rowing"], answer: 0 },
+    ],
+  },
+  {
+    id: "bathing", kind: "still", file: "bathing.jpg", ...SOURCES.bath,
+    questions: [
+      { ask: "Why is this one in the tube?", options: ["It is being stored", "It is being mailed", "It is washing"], answer: 2 },
+      { ask: "Should we be looking at this?", options: ["Probably not", "Yes, closely", "It has asked us to"], answer: 0 },
+    ],
+  },
+  {
+    id: "lying", kind: "moving", file: "lying.mp4", ...SOURCES.danger,
+    questions: [
+      { ask: "Is this one on a break?", options: ["Yes, a short one", "No", "It has not started yet"], answer: 1 },
+    ],
+  },
+  {
+    id: "greasy", kind: "moving", file: "greasy.mp4", ...SOURCES.danger,
+    questions: [
+      { ask: "Is this one allowed to put its hand in there?", options: ["Yes, once", "The hand is a loan", "It should not"], answer: 2 },
+      { ask: "Which one did this yesterday?", options: ["The runner", "The one lying down", "The one in the hat"], answer: 1, pictures: ["runner", "lying", "profile"] },
+    ],
+  },
+  {
+    id: "hurry", kind: "moving", file: "hurry.mp4", ...SOURCES.sac,
+    questions: [
+      { ask: "Why are they running?", options: ["They were told to", "They are late for lunch", "The floor is hot"], answer: 0 },
+    ],
+  },
+  {
+    id: "spread", kind: "still", file: "spread.jpg", ...SOURCES.suit,
+    questions: [
+      { ask: "How many arms would you say?", options: ["2", "6", "4"], answer: 2 },
+      { ask: "What is this one showing us?", options: ["Everywhere its arms can go", "That it is lost", "How to swim"], answer: 0 },
+    ],
+  },
+  {
+    id: "camel", kind: "moving", file: "camel.mp4", ...SOURCES.back,
+    questions: [
+      { ask: "What is the box doing to this one?", options: ["Dancing with it", "Hurting it", "Following it"], answer: 1 },
+    ],
+  },
+  {
+    id: "hoop", kind: "moving", file: "hoop.mp4", ...SOURCES.back,
+    questions: [
+      { ask: "What is this one trying to throw away?", options: ["Paper", "Its shoes", "Its back"], answer: 0 },
+    ],
+  },
+  {
+    id: "bedside", kind: "moving", file: "bedside.mp4", ...SOURCES.back,
+    questions: [
+      { ask: "What is the hardest part of the day?", options: ["The middle", "It has no hard part", "Getting up"], answer: 2 },
+    ],
+  },
+  {
+    id: "crawling", kind: "moving", file: "crawling.mp4", ...SOURCES.back,
+    questions: [
+      { ask: "Why is this one on the floor of the office?", options: ["It hurts too much to stand", "It is a new kind of desk", "It is polite"], answer: 0 },
+    ],
+  },
+  {
+    id: "stool", kind: "moving", file: "stool.mp4", ...SOURCES.back,
+    questions: [
+      { ask: "Is this a good way to be taller?", options: ["Yes", "No", "It is the only way"], answer: 1 },
+    ],
+  },
+  {
+    id: "lifting", kind: "moving", file: "lifting.mp4", ...SOURCES.back,
+    questions: [
+      { ask: "What is wrong with how this one bends?", options: ["It should not bend at all", "It bends too quietly", "It bends in the wrong place"], answer: 2 },
+    ],
+  },
+  {
+    id: "bolt", kind: "moving", file: "bolt.mp4", ...SOURCES.fema,
+    questions: [
+      { ask: "Who switched this on?", options: ["Nobody", "The one upstairs", "It is a rehearsal"], answer: 0 },
+    ],
+  },
+  {
+    id: "glove", kind: "moving", file: "glove.mp4", ...SOURCES.fema,
+    questions: [
+      { ask: "How many gloves is this hand using?", options: ["1", "2", "6"], answer: 1 },
+    ],
+  },
+  {
+    id: "sinking", kind: "moving", file: "sinking.mp4", ...SOURCES.fema,
+    questions: [
+      { ask: "Is this a boat?", options: ["Yes", "It has applied", "No"], answer: 2 },
+    ],
+  },
+  {
+    id: "rescued", kind: "moving", file: "rescued.mp4", ...SOURCES.fema,
+    questions: [
+      { ask: "Who is holding whom?", options: ["A large one is holding a small one", "The small one is in charge", "They have merged"], answer: 0 },
+    ],
+  },
+  {
+    id: "cow", kind: "moving", file: "cow.mp4", ...SOURCES.storm,
+    questions: [
+      { ask: "What is this one's opinion of you?", options: ["It is in love", "It has none", "It is disappointed"], answer: 1 },
+    ],
+  },
+  {
+    id: "smiling", kind: "moving", file: "smiling.mp4", ...SOURCES.storm,
+    questions: [
+      { ask: "Is this one smiling?", options: ["Yes", "It is about to speak", "No, the face is always like that"], answer: 2 },
+    ],
+  },
+  {
+    id: "wave", kind: "moving", file: "wave.mp4", ...SOURCES.storm,
+    questions: [
+      { ask: "Is this one walking on the water?", options: ["Yes, with a board", "No", "Only because we are looking"], answer: 0 },
+    ],
+  },
+  {
+    id: "bagged", kind: "moving", file: "bagged.mp4", ...SOURCES.iss,
+    questions: [
+      { ask: "Is this one being kept in the bag?", options: ["Yes, since Monday", "No, it sleeps there", "It is for sale"], answer: 1 },
+    ],
+  },
+  {
+    id: "wall", kind: "moving", file: "wall.mp4", ...SOURCES.iss,
+    questions: [
+      { ask: "Which way is up?", options: ["There is no up here", "Left", "The feet"], answer: 0 },
+    ],
+  },
+  {
+    id: "hair", kind: "moving", file: "hair.mp4", ...SOURCES.iss,
+    questions: [
+      { ask: "What is the hair trying to do?", options: ["Warn us", "Grow back in", "Leave"], answer: 2 },
+    ],
+  },
+  {
+    id: "scrubbing", kind: "moving", file: "scrubbing.mp4", ...SOURCES.iss,
+    questions: [
+      { ask: "Is this one eating the stick?", options: ["No, it is cleaning its teeth", "Yes", "It is being polite about it"], answer: 0 },
+    ],
+  },
+  {
+    id: "nuts", kind: "moving", file: "nuts.mp4", ...SOURCES.iss,
+    questions: [
+      { ask: "Is this a gift for you?", options: ["Yes", "No, it is only showing you", "It is a warning"], answer: 1 },
     ],
   },
 ];
