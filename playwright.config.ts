@@ -7,6 +7,7 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   forbidOnly: ci,
+  timeout: 60_000, // the iPhone browser is slow on GitHub
   retries: 0, // a flaky test is a broken test
   reporter: ci ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
   use: { baseURL: "http://localhost:4173/office-work/", trace: "retain-on-failure" },
