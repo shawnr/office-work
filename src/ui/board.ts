@@ -9,7 +9,8 @@ import { unlockedKinds } from "../core/career";
 import { MAX_LEVEL, SCRIPTS, type Kind } from "../core/scripts";
 import { help } from "../core/team";
 import { BOARD_SIZE, openPlace, tidy } from "../core/layout";
-import type { Broadcast } from "../data/broadcast";
+import { arrived } from "../core/arrivals";
+import { hasPicture, type Broadcast } from "../data/broadcast";
 import { wordGlyph } from "./glyph";
 import { drawBraid } from "./braid";
 import { fitCanvas, lobePath, traceLobe } from "./shape";
@@ -459,9 +460,11 @@ export function mountBoard(
   }
 
   function thumb(asset: number): HTMLImageElement | null {
-    const index = asset % broadcasts.length;
+    // The board works through whatever arrived most recently.
+    const here = arrived(broadcasts, game.merit);
+    const index = here - 1 - (asset % Math.min(here, 36));
     const b = broadcasts[index];
-    if (b.kind === "sound") return null;
+    if (!hasPicture(b.kind)) return null;
     let image = thumbs.get(index);
     if (!image) {
       image = new Image();

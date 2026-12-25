@@ -1,3 +1,4 @@
+import { hasPicture } from "../src/data/broadcast";
 import { broadcasts } from "../src/data/broadcasts";
 import { expect, test } from "./player";
 
@@ -7,21 +8,21 @@ test("every broadcast opens", async ({ page }, info) => {
   test.setTimeout(120_000);
   await page.goto("./");
   const files = broadcasts.flatMap((b) => [
-    { kind: b.kind, url: `broadcasts/${b.file}` },
-    ...(b.kind === "sound" ? [] : [{ kind: "still", url: `broadcasts/thumbs/${b.id}.jpg` }]),
+    { opensAs: b.kind === "moving" ? "video" : hasPicture(b.kind) ? "img" : "audio", url: `broadcasts/${b.file}` },
+    ...(hasPicture(b.kind) ? [{ opensAs: "img", url: `broadcasts/thumbs/${b.id}.jpg` }] : []),
   ]);
   const broken = await page.evaluate(async (all) => {
-    const opens = ({ kind, url }: (typeof all)[number]) =>
+    const opens = ({ opensAs, url }: (typeof all)[number]) =>
       new Promise<boolean>((done) => {
         setTimeout(() => done(false), 10_000);
-        if (kind === "still") {
+        if (opensAs === "img") {
           const image = new Image();
           image.onload = () => done(image.naturalWidth > 0);
           image.onerror = () => done(false);
           image.src = url;
           return;
         }
-        const player = document.createElement(kind === "moving" ? "video" : "audio");
+        const player = document.createElement(opensAs as "video" | "audio");
         player.oncanplay = () => done(player.duration > 0 && (!(player instanceof HTMLVideoElement) || player.videoWidth > 0));
         player.onerror = () => done(false);
         player.preload = "auto";

@@ -68,6 +68,16 @@ Claude's calls on December 25, 2026, and Shawn can change any of them.
 
 Dorrit, Halm and Bevin stop by the desk from Associate up. They are in `src/data/talk.ts`, in order, about one every two minutes while a rank has any left. They wait at the bottom of the screen, never leave, and remember some answers. Talking to them pays nothing.
 
+## The review items
+
+Claude's calls on December 25, 2026, after Shawn asked for more kinds of media and for old ones to come first.
+
+1. **Order.** Items arrive by the year they were made, as if they had been traveling. `src/core/arrivals.ts` sets the latest year for each rank: 1905 for a Trainee, 1955 for a Manager, everything by SVP. The newest arrivals are shown first, and nothing repeats until all of it has been seen.
+2. **Kinds.** Film, photographs and speech as before, plus records (which play slow until tuned), code (tones and gaps, from a real 1942 Morse course) and printed pages (which arrive line by line, and lean until tuned).
+3. **Answers.** Words, a spot on the picture, one of three pictures, or a count in the company's own numbers.
+4. **Repeats.** An item that comes back asks its next question.
+5. **Tone.** The questions are sincere. They come from somebody who has never had a body like ours and is trying to be polite. No jokes that wink.
+
 ## The ending, rough version
 
 Claude's calls on December 25, 2026, and Shawn can change any of them. The words are in `src/data/ending.ts`.

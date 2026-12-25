@@ -2,6 +2,7 @@ import "@fontsource-variable/museomoderno";
 import "@fontsource/kodchasan/500.css";
 import "@fontsource/kodchasan/700.css";
 import "./style.css";
+import { arrived } from "./core/arrivals";
 import { CTO, DIRECTOR, MANAGER, RANKS, rankProgress, SVP, VP } from "./core/career";
 import { Game } from "./core/game";
 import { Review } from "./core/review";
@@ -118,12 +119,19 @@ for (const button of document.querySelectorAll<HTMLElement>("nav button")) {
   });
 }
 
+const items = new Review(
+  Math.random,
+  broadcasts.map((b) => b.questions),
+  broadcasts.map((b) => game.answered[b.id] ?? 0),
+  arrived(broadcasts, game.merit),
+);
 const review = mountReview(
   find("#review"),
-  new Review(Math.random, broadcasts.map((b) => b.questions)),
+  items,
   broadcasts,
-  (right) => {
-    game.reviewed(right);
+  (right, id) => {
+    game.reviewed(right, id);
+    items.arrived = arrived(broadcasts, game.merit);
     persist();
   },
   say,

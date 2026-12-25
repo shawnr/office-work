@@ -8,6 +8,8 @@ export class Sound {
   private analyser?: AnalyserNode;
   private samples = new Uint8Array(256);
   private wanted?: string;
+  private turntable = false;
+  private began = 0;
   private clips = new Map<string, Promise<AudioBuffer>>();
   on = true;
 
@@ -37,13 +39,14 @@ export class Sound {
     loop.start();
     const wanted = this.wanted;
     this.wanted = undefined;
-    if (wanted) void this.play(wanted);
+    if (wanted) void this.play(wanted, this.turntable);
   }
 
-  // Pass undefined to stop.
-  async play(url?: string) {
+  // Pass undefined to stop. A turntable runs slow until the item is tuned.
+  async play(url?: string, turntable = false) {
     if (url === this.wanted) return;
     this.wanted = url;
+    this.turntable = turntable;
     this.source?.stop();
     this.source = undefined;
     const context = this.context;
@@ -57,6 +60,7 @@ export class Sound {
       this.source = new AudioBufferSourceNode(context, { buffer, loop: true });
       this.source.connect(this.signal!);
       this.source.start();
+      this.began = context.currentTime;
     } catch {
       this.clips.delete(url); // The transcript still carries the item.
     }
@@ -71,8 +75,14 @@ export class Sound {
     if (!this.context) return;
     const active = this.on && this.wanted ? 1 : 0;
     const now = this.context.currentTime;
+    if (this.turntable) this.source?.playbackRate.setTargetAtTime(clarity === 1 ? 1 : 0.35 + 0.5 * clarity, now, 0.15);
     this.signal!.gain.setTargetAtTime(active * clarity ** 1.5, now, 0.05);
     this.noise!.gain.setTargetAtTime(active * (1 - clarity) * 0.16, now, 0.05);
+  }
+
+  // Seconds since the item began playing, or undefined when nothing is.
+  at(): number | undefined {
+    return this.source && this.context ? this.context.currentTime - this.began : undefined;
   }
 
   // The live waveform, as values from -1 to 1.
