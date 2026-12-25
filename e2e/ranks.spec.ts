@@ -1,6 +1,6 @@
 // The work of the later ranks, and the way from the office to the ending.
 
-import { CTO, DIRECTOR, SR_MANAGER, SVP, VP } from "../src/core/career";
+import { CTO, DIRECTOR, RANKS, SR_MANAGER, SVP, VP } from "../src/core/career";
 import { TECHS } from "../src/data/projects";
 import { closeDialogs, expect, openView, startAt, test } from "./player";
 
@@ -66,4 +66,11 @@ test("a colleague waits by the desk until you talk to them", async ({ page }) =>
   await talk.getByRole("button", { name: "Back to work" }).click();
   await page.clock.runFor(1000);
   await expect(page.locator("#visitor")).toBeHidden();
+});
+
+test("an address can open a sample office without touching the real one", async ({ page }) => {
+  await page.goto("./?rank=9");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(RANKS[8].title);
+  await page.goto("./");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(RANKS[0].title);
 });
