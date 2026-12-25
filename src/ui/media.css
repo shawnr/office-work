@@ -5,7 +5,7 @@
 .answers.pictures button { padding: 6px 10px; display: grid; justify-items: center; gap: 2px; }
 .answers.pictures img { width: 84px; height: 84px; object-fit: cover; border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; }
 .answers.pictures kbd { display: none; }
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-height: 480px) {
   .answers.pictures { flex-wrap: nowrap; }
   .answers.pictures button { flex: 1 1 0; min-width: 0; padding-inline: 4px; } /* a long label must not squeeze the others */
 }

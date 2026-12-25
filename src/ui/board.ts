@@ -24,6 +24,7 @@ const MOVE_STEP = 20 / BOARD_SIZE;
 const MIN_ZOOM = 0.4;
 const MAX_ZOOM = 1.5;
 const CONTROLS = 58; // height of the view buttons along the bottom
+const SIDES = 104; // the same to the left and right, where long names stick out
 const MARGIN = 74; // room around a Script for its name, buds and queue
 
 type Point = { x: number; y: number };
@@ -113,7 +114,7 @@ export function mountBoard(
     camera.x = (left + right) / 2;
     camera.y = (top + bottom) / 2;
     const zoom = Math.min(
-      area.clientWidth / (right - left + MARGIN * 2),
+      area.clientWidth / (right - left + SIDES * 2),
       (area.clientHeight - CONTROLS) / (bottom - top + MARGIN * 2),
     );
     camera.zoom = Math.min(1.1, Math.max(MIN_ZOOM, zoom));
