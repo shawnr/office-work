@@ -172,6 +172,7 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 .pod .dots { display: flex; gap: 3px; margin-top: 3px; }
 .pod .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink); }
 .pod .dots i.on { background: var(--ink); }
+.hire:nth-child(3n + 1) { grid-column: 2; }
 .hire .outline { stroke-dasharray: 3 6; fill: transparent; }
 .managed nav { display: flex; }
 #projects, #market, #research { display: none; align-content: safe center; justify-items: center; gap: 14px; max-height: 100%; padding: 6px; overflow: hidden auto; scrollbar-width: none; }

@@ -64,6 +64,10 @@ Claude's calls on December 25, 2026, and Shawn can change any of them.
 4. **VP** picks one of three buyers. Their prices drift, and a buyer who is sold to for long pays less.
 5. **SVP** buys six technologies. The last one, "A way to go there", needs the other five and leads to CTO.
 
+## Colleagues
+
+Dorrit, Halm and Bevin stop by the desk from Associate up. They are in `src/data/talk.ts`, in order, about one every two minutes while a rank has any left. They wait at the bottom of the screen, never leave, and remember some answers. Talking to them pays nothing.
+
 ## The ending, rough version
 
 Claude's calls on December 25, 2026, and Shawn can change any of them. The words are in `src/data/ending.ts`.
