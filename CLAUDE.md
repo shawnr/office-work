@@ -5,6 +5,7 @@ A web game in TypeScript. An idle office sim with a twist ending. Read `docs/des
 ## Commands
 
 - `npm install`, then `npm run dev` to play locally.
+- `VITE_ENDING=1 npm run dev` plays only the ending.
 - `npm test` runs the logic tests.
 - `npm run build` type checks and writes static files to `dist/`.
 

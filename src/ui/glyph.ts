@@ -17,6 +17,11 @@ export function glyph(value: number): string {
   return `<svg class="glyph" viewBox="-19 -19 38 38" aria-hidden="true"><circle r="1.6"/>${arms.join("")}</svg>`;
 }
 
+// One sign on its own, 0 to 5.
+export function sign(digit: number): string {
+  return `<svg class="glyph" viewBox="-19 -21 38 26" aria-hidden="true"><circle r="1.6"/><path d="${MARKS[digit]}"/></svg>`;
+}
+
 export function wordGlyph(word: string): string {
   let hash = 7;
   for (const letter of word) hash = (hash * 31 + letter.charCodeAt(0)) % 216;

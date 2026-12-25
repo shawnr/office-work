@@ -4,8 +4,8 @@
 2. **Scripts and pick whips.** Done, through Team Lead.
 3. **Time away.** Done.
 4. **Manager.** Done: time off, performance and problem employees. Scripts for them come with Sr. Manager.
-5. **Ending, rough.** Next. Reveal, expedition and silence, built early so the middle can aim at it.
-6. **Middle ranks.** Sr. Manager through SVP.
+5. **Ending, rough.** Done. Play it alone with `VITE_ENDING=1 npm run dev`. It joins the game when the middle ranks exist.
+6. **Middle ranks.** Next. Sr. Manager through SVP.
 7. **More broadcasts.** 29 items now. A 4 to 6 hour game needs a few hundred, and they should drift through the century as the player rises.
 8. **Balance, sound, device performance.**
 
