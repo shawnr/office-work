@@ -3,6 +3,7 @@
 
 const RINGS = 5;
 const RING_GAP = 15; // pixels
+const FRAME = 45; // milliseconds between drawings. It breathes slowly, and phones have batteries
 const BEND = 2.7; // 2 is an ellipse, and more is fuller in the corners
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 let skins = 0;
@@ -34,18 +35,24 @@ export function growSkin(dialog: HTMLDialogElement): HTMLElement {
   const waves = [...dialog.querySelectorAll(".wave")];
   const body = dialog.querySelector(".body")!;
   const seam = dialog.querySelector(".seam")!;
+  let frame = 0;
+  let drawn = 0;
   function draw(now: number) {
     if (!dialog.open) return;
+    frame = requestAnimationFrame(draw);
+    if (now - drawn < FRAME) return;
+    drawn = now;
     const { offsetWidth: width, offsetHeight: height } = dialog;
     const time = still.matches ? 0 : now / 900;
     body.setAttribute("d", skinPath(width, height, 0, time));
     seam.setAttribute("d", skinPath(width, height, -7, time));
     waves.forEach((wave, i) => wave.setAttribute("d", skinPath(width, height, (RINGS - i) * RING_GAP, time - (RINGS - i) * 0.6)));
-    requestAnimationFrame(draw);
   }
   const open = dialog.showModal.bind(dialog);
   dialog.showModal = () => {
     open();
+    cancelAnimationFrame(frame); // from last time, if it closed a moment ago
+    drawn = 0;
     draw(performance.now());
   };
   return dialog.querySelector<HTMLElement>(".inside")!;

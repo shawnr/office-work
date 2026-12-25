@@ -76,7 +76,7 @@ let spoken = 0; // when the message last changed
 if (game.ended !== undefined) document.body.classList.add("unveiled");
 
 function say(text: string) {
-  reveal(message, text);
+  message.textContent = text;
   spoken = Date.now();
 }
 

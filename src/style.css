@@ -100,7 +100,7 @@ button[aria-disabled="true"] { color: var(--soft); border: 1.5px dashed var(--so
 .word { position: relative; display: inline-block; }
 .word .glyph { position: absolute; left: calc(50% - 0.6em); top: calc(50% - 0.6em); width: 1.2em; height: 1.2em; color: var(--signal); animation: unsay 0.48s var(--late) both; }
 .word > span { animation: say 0.48s var(--late) both; }
-@keyframes say { from, 35% { opacity: 0; filter: blur(3px); } }
+@keyframes say { from, 35% { opacity: 0; } }
 @keyframes unsay { 40% { opacity: 1; rotate: 0deg; } to { opacity: 0; rotate: 120deg; scale: 0.4; } }
 
 .answers { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
