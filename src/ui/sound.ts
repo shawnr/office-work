@@ -62,6 +62,11 @@ export class Sound {
     }
   }
 
+  close() {
+    void this.context?.close();
+    this.context = undefined;
+  }
+
   mix(clarity: number) {
     if (!this.context) return;
     const active = this.on && this.wanted ? 1 : 0;

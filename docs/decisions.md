@@ -54,6 +54,19 @@ Players see real people from the start, so the footage can't be the secret. They
 - Queues hold six. Levels go to six. The tuning ring has 36 ticks.
 - Nothing is square.
 
+## The ending, rough version
+
+Claude's calls on December 25, 2026, and Shawn can change any of them. The words are in `src/data/ending.ts`.
+
+1. **Reveal.** Three familiar items come back with the truth beside them. The last question is "How many arms do you have?", and all three answers are "Three".
+2. **Writing.** The interface changes to its own dark colors, and the marks under the credits are translated. Three arms with two fingers each is why it counts in sixes.
+3. **Expedition.** The last board uses the same Scripts, and the item is a ship. Folding makes it faster and less certain, Enlarge takes six people. Three of the player's own people go.
+4. **Crossing.** Back at the first screen, signals arrive year by year. Then an old civil defense film repeats on every channel, and then there is nothing to tune to.
+5. **Arrival.** Real footage from Operation Cue, a 1955 US government film of a town built for a bomb test. Two of the questions are ones the player has answered before.
+6. **Last choice.** Keep filing, send the signals back, or stop listening. None is scored. The credits list every real recording.
+
+It is not connected to the game until the ranks before CTO exist. Normal builds leave its code out. The footage and the source are public, as with the rest of the repo.
+
 ## Still open
 
 - **Title.** "Office Work" is a placeholder. The real one should avoid "alien".

@@ -1,7 +1,7 @@
 // The item in the middle: a ring to tune it and three answers.
 // Drag the ring, or focus it and use the arrow keys. Answer with a click or 1 to 3.
 
-import type { Review } from "../core/review";
+import type { Reviewing } from "../core/ending";
 import type { Broadcast } from "../data/broadcast";
 import { fitCanvas, lobe, traceLobe } from "./shape";
 import { Sound } from "./sound";
@@ -13,7 +13,7 @@ const RAD = Math.PI / 180;
 
 export function mountReview(
   root: HTMLElement,
-  review: Review,
+  review: Reviewing,
   broadcasts: Broadcast[],
   onAnswer: (right: boolean) => void,
   say: (text: string) => void,
@@ -85,7 +85,7 @@ export function mountReview(
     });
     transcript.textContent = b.transcript ?? "";
     stopVideos();
-    if (b.kind !== "sound") {
+    if (b.kind === "still" || b.kind === "moving") {
       const picture = pictureFor(b);
       // With reduced motion a film stays on its first frame.
       if (picture instanceof HTMLVideoElement && !still.matches) picture.play().catch(() => {});
@@ -143,7 +143,7 @@ export function mountReview(
   buttons.forEach((button, i) => button.addEventListener("click", () => answer(i)));
   addEventListener("keydown", (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (document.querySelector("dialog[open]") || root.offsetParent === null) return;
+    if (document.querySelector("dialog[open]") || root.offsetParent === null || root.inert) return;
     if (["1", "2", "3"].includes(event.key)) answer(Number(event.key) - 1);
   });
   soundButton.addEventListener("click", () => {
@@ -233,11 +233,11 @@ export function mountReview(
     pen.save();
     pen.beginPath();
     traceLobe(pen, centre, centre, radius, 0.07, -Math.PI / 2);
-    pen.fillStyle = ink;
+    pen.fillStyle = styles.getPropertyValue("--void");
     pen.fill();
     pen.clip();
-    if (current().kind !== "sound") drawPicture(pen, size, radius, clarity);
-    else drawSound(pen, centre, radius, styles.getPropertyValue("--shell"));
+    if (current().kind === "still" || current().kind === "moving") drawPicture(pen, size, radius, clarity);
+    else drawSound(pen, centre, radius, styles.getPropertyValue("--wave"));
     if (clarity < 1) {
       if (!still.matches) makeNoise();
       pen.globalAlpha = 0.12 + 0.88 * (1 - clarity) ** 1.3;
@@ -276,5 +276,11 @@ export function mountReview(
     return { x: box.left + box.width / 2, y: box.top + box.height / 2, radius: box.width * 0.375 };
   }
 
-  return { draw, centre };
+  // For screens that are thrown away.
+  function stop() {
+    stopVideos();
+    sound.close();
+  }
+
+  return { draw, centre, stop };
 }
