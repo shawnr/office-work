@@ -19,7 +19,7 @@ async function turnUntilClear(page: Page) {
 
 // Checks a screen and leaves a picture of it in screens/.
 async function look(page: Page, name: string) {
-  await page.screenshot({ path: `screens/${test.info().project.name}/ending-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `screens/${test.info().project.name}/ending-${name}.jpg`, quality: 85, fullPage: true });
   await expectFits(page, name);
 }
 

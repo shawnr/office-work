@@ -19,7 +19,8 @@ for (const [rank, { title }] of RANKS.entries()) {
     for (const view of views.length ? views : ["review"]) {
       if (views.length) await page.locator(`nav [data-view="${view}"]`).click();
       await page.screenshot({
-        path: `screens/${info.project.name}/${rank + 1}-${title.replace(/\W+/g, "-")}-${view}.png`,
+        path: `screens/${info.project.name}/${rank + 1}-${title.replace(/\W+/g, "-")}-${view}.jpg`,
+        quality: 85,
         fullPage: true,
       });
 
