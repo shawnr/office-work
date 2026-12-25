@@ -1,0 +1,54 @@
+// The work of the later ranks, and the way from the office to the ending.
+
+import { CTO, DIRECTOR, SR_MANAGER, SVP, VP } from "../src/core/career";
+import { TECHS } from "../src/data/projects";
+import { closeDialogs, expect, openView, startAt, test } from "./player";
+
+const message = "#message";
+
+test("a Sr. Manager writes a policy", async ({ page }) => {
+  await startAt(page, SR_MANAGER);
+  await openView(page, "People");
+  const policy = page.getByRole("group", { name: "Policies" }).getByRole("button", { name: /Time off/ });
+  await expect(policy).toContainText("Write for");
+  await policy.click();
+  await expect(policy).toContainText("Always");
+  await policy.click();
+  await expect(policy).toContainText("Half of it");
+});
+
+test("a Director puts a project first", async ({ page }) => {
+  await startAt(page, DIRECTOR);
+  await openView(page, "Projects");
+  const projects = page.getByRole("list", { name: "Projects" }).getByRole("button");
+  const name = await projects.nth(2).locator("strong").innerText();
+  await projects.nth(2).click();
+  await expect(projects.first()).toContainText(name);
+});
+
+test("a VP chooses who to sell to", async ({ page }) => {
+  await startAt(page, VP);
+  await openView(page, "Market");
+  const lonely = page.getByRole("button", { name: /The Lonely/ });
+  await lonely.click();
+  await expect(lonely).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(message)).toContainText("The Lonely");
+});
+
+test("the last technology leads to the ending", async ({ page }) => {
+  const techs = TECHS.filter((t) => t.id !== "way").map((t) => t.id);
+  await startAt(page, SVP, { techs, credits: 1e7 });
+  await openView(page, "Research");
+  await page.getByRole("button", { name: /A way to go there/ }).click();
+  await page.getByRole("button", { name: /Turn it on/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("CTO");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.locator("#review [data-ask]")).toBeVisible();
+});
+
+test("the office is still there after the ending", async ({ page }) => {
+  await startAt(page, CTO, { ended: 1, techs: TECHS.map((t) => t.id) });
+  await closeDialogs(page);
+  for (const view of ["Review", "People", "Projects", "Market", "Research", "Scripts"]) await openView(page, view);
+  await expect(page.locator("body")).toHaveClass(/unveiled/);
+});

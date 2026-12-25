@@ -3,7 +3,7 @@
 
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
 import { RANKS } from "../src/core/career";
-import { Game } from "../src/core/game";
+import { Game, type Saved } from "../src/core/game";
 import { tidy } from "../src/core/layout";
 import { save } from "../src/core/save";
 import { broadcasts } from "../src/data/broadcasts";
@@ -30,9 +30,9 @@ export { expect };
 
 // Starts the game at a rank with a working board. The save is made by the
 // game's own code, so it follows the save format as that changes.
-export async function startAt(page: Page, rank: number) {
+export async function startAt(page: Page, rank: number, more: Partial<Saved> = {}) {
   const { merit } = RANKS[rank];
-  const game = new Game({ credits: merit, merit, filed: merit, errors: 0, nodes: [] });
+  const game = new Game({ credits: merit, merit, filed: merit, errors: 0, nodes: [], ...more });
   const [intake, file] = game.board.nodes;
   if (intake) {
     const label = game.board.add("label", 0.5, 0.5);

@@ -4,6 +4,7 @@
   --soft: #4d3a6b;
   --signal: #8a14c9;
   --leaf: #3d7a12;
+  --leaf-light: #c9f07f;
   --void: #250b45;
   --wave: #eee6ff;
   --lift: #fff;
@@ -48,7 +49,7 @@ h1, h2 { font-family: "MuseoModerno Variable", sans-serif; font-weight: 500; lin
 .credits strong { font: 500 28px/1.1 "MuseoModerno Variable", sans-serif; font-variant-numeric: tabular-nums; }
 .numerals { grid-column: 1 / -1; display: flex; gap: 4px; font-size: 20px; color: var(--soft); }
 
-main { display: grid; min-width: 0; grid-template-columns: 1fr; align-items: center; padding: 8px 28px; gap: 24px; min-height: 0; }
+main { display: grid; grid-template-rows: minmax(0, 1fr); min-width: 0; grid-template-columns: 1fr; align-items: center; padding: 8px 28px; gap: 24px; min-height: 0; }
 .scripted main { grid-template-columns: minmax(340px, 5fr) 7fr; }
 #scripts { display: none; }
 .scripted #scripts { display: grid; }
@@ -131,8 +132,8 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 
 .details { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-height: 52px; }
 .details p { margin: 0; flex: 1 1 260px; }
-.shop { display: flex; flex-wrap: wrap; gap: 13px 14px; padding: 6px; }
-.shop button { display: flex; align-items: center; gap: 7px; padding: 4px 14px 4px 10px; min-height: 42px; }
+.shop { display: flex; flex-wrap: wrap; gap: 12px; padding: 6px; }
+.shop button { display: flex; align-items: center; gap: 6px; padding: 4px 12px 4px 8px; min-height: 40px; }
 .shop .glyph { font-size: 24px; }
 
 .node .sitter { position: absolute; left: 14px; top: 10px; width: 28px; height: 28px; font-size: 20px; display: grid; place-items: center; background: var(--leaf); color: #fff; border-radius: 60% 40% 60% 40% / 50% 60% 40% 60%; pointer-events: none; }
@@ -140,8 +141,9 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 .picking .bud { opacity: 0.25; pointer-events: none; }
 [hidden] { display: none !important; }
 
-#people { display: none; gap: 12px; align-content: center; }
-.request { min-height: 208px; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
+#people { display: none; gap: 12px; align-content: safe center; max-height: 100%; padding: 6px; overflow: hidden auto; scrollbar-width: none; }
+#people .details:empty { display: none; }
+.request { min-height: 184px; display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; }
 .request h2 { font-size: 22px; max-width: 30ch; }
 .request .calm { font-size: 20px; color: var(--soft); margin: 0; }
 .from { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 10px; margin: 0; }
@@ -154,8 +156,9 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 .pod[aria-disabled="true"] { border-color: transparent; }
 .pod[aria-pressed="true"] { background: var(--shell); border-color: var(--ink); }
 .pod:active { color: var(--ink); background: var(--shell); }
-.pod > svg:first-child { width: 80px; height: 80px; }
-.pod > .glyph { position: absolute; top: 30px; font-size: 32px; }
+.handled .request:has(.calm) { min-height: 72px; }
+.pod > svg:first-child { width: 72px; height: 72px; }
+.pod > .glyph { position: absolute; top: 26px; transition: opacity 0.3s; font-size: 32px; }
 .pod path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
 .pod .outline { fill: var(--shell); }
 .pod .mood { stroke: var(--leaf); stroke-width: 6; stroke-dasharray: 1; }
@@ -170,11 +173,44 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 .pod .dots i { width: 7px; height: 7px; border-radius: 50%; border: 1.5px solid var(--ink); }
 .pod .dots i.on { background: var(--ink); }
 .hire .outline { stroke-dasharray: 3 6; fill: transparent; }
-nav [data-view="people"] { display: none; }
 .managed nav { display: flex; }
-.managed nav [data-view="people"] { display: flex; }
-.managed[data-view="people"] #people { display: grid; }
-.managed[data-view="people"] #review { display: none; }
+#projects, #market, #research { display: none; align-content: center; justify-items: center; gap: 14px; }
+[data-view="people"] #people, [data-view="projects"] #projects, [data-view="market"] #market, [data-view="research"] #research { display: grid; }
+[data-view="people"] #review, [data-view="projects"] #review, [data-view="market"] #review, [data-view="research"] #review { display: none; }
+.lead { margin: 0; text-align: center; max-width: 46ch; text-wrap: balance; }
+
+.policies, .policy, .buyers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; width: 100%; }
+.policies button, .buyers button { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: center; padding: 6px 8px; line-height: 1.2; }
+.policies small, .buyers small { font-size: 13px; color: var(--soft); }
+.policy p { margin: 0; flex-basis: 100%; text-align: center; }
+[aria-pressed="true"]:is(.policy button, .buyers button) { background: var(--ink); color: var(--shell); }
+[aria-pressed="true"] small { color: inherit; }
+
+.projects { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 560px; display: grid; gap: 10px; }
+.project { width: 100%; display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; text-align: left; padding: 3px 18px 3px 8px; min-height: 64px; line-height: 1.2; }
+.project.resting { background: transparent; box-shadow: none; border-color: var(--soft); }
+.gauge { display: grid; place-items: center; }
+.gauge > * { grid-area: 1 / 1; }
+.gauge svg { width: 56px; height: 56px; }
+.gauge b { font: 500 22px/1 "MuseoModerno Variable", sans-serif; }
+.gauge path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; }
+.gauge .outline { fill: var(--ground); fill-opacity: 0.45; }
+.gauge .mood { stroke: var(--leaf); stroke-width: 6; stroke-dasharray: 1; }
+.words { display: grid; gap: 2px; }
+.words small, .due { font-size: 13.5px; color: var(--soft); }
+.project.urgent .due { color: var(--signal); font-weight: 700; }
+.project:active :is(.words small, .due) { color: inherit; }
+
+.prices { position: relative; width: min(100%, 46dvh, 460px); aspect-ratio: 1; }
+.prices canvas { width: 100%; height: 100%; display: block; }
+.price { position: absolute; left: 50%; top: 50%; font: 500 20px/1 "MuseoModerno Variable", sans-serif; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+.techs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; width: 100%; max-width: 560px; }
+.tech .outline + .outline { fill: none; stroke-opacity: 0.35; }
+.tech[aria-pressed="true"] { border-radius: 60px 44px 60px 44px / 70px 60px 46px 60px; }
+.tech.owned .outline { fill: var(--leaf-light); stroke-opacity: 1; }
+.tech.ready > .glyph { color: var(--signal); }
+.tech strong { line-height: 1.15; }
 
 nav { display: none; justify-content: center; gap: 10px; padding: 8px; }
 nav button[aria-pressed="true"] { background: var(--ink); color: var(--shell); }
@@ -218,7 +254,7 @@ nav [data-badge] { position: absolute; top: -8px; right: -4px; min-width: 24px; 
 
 @media (max-width: 900px) {
   #app > header { padding: 10px 16px 4px; }
-  main, .scripted main { grid-template-columns: minmax(0, 1fr); padding: 0 16px; overflow: hidden auto; }
+  main, .scripted main { grid-template: minmax(min-content, 1fr) / minmax(0, 1fr); padding: 0 16px; overflow: hidden auto; }
   .ring { width: min(100%, 40dvh); }
   #review { gap: 6px; }
   #review h2 { font-size: 22px; min-height: 0; }
@@ -226,12 +262,17 @@ nav [data-badge] { position: absolute; top: -8px; right: -4px; min-width: 24px; 
   .rank { font-size: 32px; }
   .rank h1, .credits strong { font-size: 22px; }
   .numerals { font-size: 17px; }
-  .scripted nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 14px; padding: 6px 20px 12px; order: 1; }
+  .scripted nav { display: flex; gap: 12px; padding: 6px 18px 12px; order: 1; }
+  nav button { flex: 1 1 0; min-width: 0; }
   nav button { flex-direction: column; gap: 0; padding: 5px 2px 4px; min-height: 54px; font-size: 14px; line-height: 1.2; }
+  .scripted nav:has([data-view="projects"]:not([hidden])) { gap: 9px; padding: 6px 12px 12px; }
+  .scripted nav:has([data-view="projects"]:not([hidden])) button { font-size: 11.5px; padding-inline: 0; border-radius: 22px 16px 22px 16px / 20px 24px 18px 24px; }
+  .scripted nav:has([data-view="research"]:not([hidden])) { gap: 8px; padding-inline: 9px; }
+  .scripted nav:has([data-view="research"]:not([hidden])) button { font-size: 11px; }
   .scripted:not([data-view="scripts"]) #scripts, .scripted[data-view="scripts"] #review { display: none; }
 
   /* The board runs edge to edge. */
-  .scripted[data-view="scripts"] main { padding: 0; }
+  .scripted[data-view="scripts"] main { padding: 0; grid-template-rows: minmax(0, 1fr); }
   .tray { padding: 4px 0 0; }
   .shop { flex-wrap: nowrap; overflow-x: auto; gap: 16px; padding: 8px 18px; scrollbar-width: none; scroll-snap-type: x proximity; }
   .shop button { flex: none; padding: 4px 16px 4px 10px; min-height: 46px; scroll-snap-align: center; }
@@ -239,7 +280,7 @@ nav [data-badge] { position: absolute; top: -8px; right: -4px; min-width: 24px; 
   .details button { flex: 1; padding: 6px 10px; min-height: 46px; }
   .details p { flex-basis: 100%; }
 
-  #people { gap: 6px; }
+  #people { gap: 6px; max-height: none; overflow: visible; padding: 0; }
   .pod { padding: 3px 4px 5px; }
   .request { min-height: 172px; gap: 10px; }
   .request h2 { font-size: 19px; }
@@ -251,9 +292,17 @@ nav [data-badge] { position: absolute; top: -8px; right: -4px; min-width: 24px; 
   #message { padding: 4px 16px 6px; min-height: 52px; font-size: 15px; line-height: 1.3; display: grid; place-items: center; }
 }
 
+@media (min-width: 901px) and (max-height: 780px) {
+  #people { gap: 6px; }
+  .request { min-height: 160px; gap: 10px; }
+  .pods { gap: 0 8px; }
+  .pod > svg:first-child { width: 60px; height: 60px; }
+  .pod > .glyph { top: 21px; font-size: 28px; }
+}
+
 /* The ending. After the reveal the interface shows its own colors. */
 body.unveiled {
-  --shell: #3a1a63; --ink: #efe6ff; --soft: #cdbdea; --signal: #d08bff; --leaf: #a9e05c;
+  --shell: #3a1a63; --ink: #efe6ff; --soft: #cdbdea; --signal: #d08bff; --leaf: #a9e05c; --leaf-light: #5d9427;
   --void: #0d0319; --wave: #a9e05c; --lift: #51288a; --target: #3f6b1c;
   --ring: rgb(208 139 255 / 0.16); --ring-done: rgb(169 224 92 / 0.32);
   color: var(--ink);

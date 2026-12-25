@@ -6,7 +6,7 @@ import "@fontsource/kodchasan/700.css";
 import "../style.css";
 import { heard, Story, voyage, VOYAGE_KINDS, type Voyage } from "../core/ending";
 import { Game } from "../core/game";
-import { load } from "../core/save";
+import type { Saved } from "../core/game";
 import { ARRIVAL, CROSSING, EXPEDITION, LANDINGS, REVEAL, THANKS, WRITING, type Beat } from "../data/ending";
 import { NAMES } from "../data/requests";
 import { broadcasts } from "../data/broadcasts";
@@ -16,10 +16,8 @@ import { numberGlyphs, sign, wordGlyph } from "./glyph";
 import { mountReview } from "./review";
 import { amount } from "./text";
 
-const saved = load(() => localStorage);
-const names = [...(saved?.team?.people.map((p) => p.name) ?? []), ...NAMES.slice(0, 3)];
-const words: Record<string, string | number> = { a: names[0], b: names[1], c: names[2] };
-const credits = Math.floor(saved?.credits ?? 52917);
+const words: Record<string, string | number> = {};
+let credits = 0;
 const fill = (text: string) => text.replace(/\{(\w+)\}/g, (_, word: string) => String(words[word]));
 
 document.body.classList.add("ending");
@@ -116,8 +114,13 @@ function expedition(): Promise<Voyage> {
   }));
 }
 
-async function play() {
-  document.body.classList.remove("unveiled");
+// Plays the ending with the names and credits in the save. Resolves with the
+// player's last choice.
+export async function play(saved?: Saved): Promise<number> {
+  const names = [...(saved?.team?.people.map((p) => p.name) ?? []), ...NAMES.slice(0, 3)];
+  Object.assign(words, { a: names[0], b: names[1], c: names[2] });
+  credits = Math.floor(saved?.credits || 52917);
+  requestAnimationFrame(frame);
   count(credits, "credits");
   progress = 0;
   await panel(`
@@ -137,8 +140,7 @@ async function play() {
 
   progress = 0.3;
   const plan = await expedition();
-  const names = CROSSING.length - 2;
-  const beats = [...CROSSING.slice(0, heard(plan.years, names)), ...CROSSING.slice(-2)];
+  const beats = [...CROSSING.slice(0, heard(plan.years, CROSSING.length - 2)), ...CROSSING.slice(-2)];
   await review(beats, (i) => {
     words.years = Math.max(1, Math.round((plan.years * (i + 1)) / (beats.length + 1)));
     count(beats[i].signals!, "signals this year");
@@ -159,7 +161,7 @@ async function play() {
     <h2 class="closing">${fill(ARRIVAL.at(-1)!.replies[choice])}</h2>
     <p>${THANKS}</p>
     <ul>${list.join("")}</ul>`, "Return to your desk");
-  void play();
+  return choice;
 }
 
 function frame() {
@@ -168,5 +170,3 @@ function frame() {
   drawField(field, at.radius ? at : { x: innerWidth / 2, y: innerHeight / 2, radius: 60 }, progress);
   requestAnimationFrame(frame);
 }
-void play();
-requestAnimationFrame(frame);

@@ -1,6 +1,9 @@
 import type { Saved } from "./game";
 import type { SavedNode } from "./pipeline";
+import { TECHS } from "../data/projects";
 import { KINDS, MAX_LEVEL, SCRIPTS } from "./scripts";
+import { isMarket } from "./market";
+import { isProjects } from "./projects";
 import { isTeam } from "./team";
 
 const KEY = "office-work.save.v2";
@@ -40,6 +43,11 @@ export function load(store: Store): Saved | undefined {
         const saved: Saved = { credits, merit, filed, errors, nodes, seen };
         // Saves from before people existed have no team. Those players get a new one.
         if (isTeam(team)) saved.team = team;
+        // Later ranks' work is the same: missing or damaged, it starts again.
+        if (isProjects(data.projects)) saved.projects = data.projects;
+        if (isMarket(data.market)) saved.market = data.market;
+        if (Array.isArray(data.techs)) saved.techs = data.techs.filter((id: unknown) => TECHS.some((t) => t.id === id));
+        if ([0, 1, 2].includes(data.ended)) saved.ended = data.ended;
         if (data.roomy === true) saved.roomy = true;
         return saved;
       }

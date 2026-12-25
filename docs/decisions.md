@@ -54,6 +54,16 @@ Players see real people from the start, so the footage can't be the secret. They
 - Queues hold six. Levels go to six. The tuning ring has 36 ticks.
 - Nothing is square.
 
+## Sr. Manager through SVP
+
+Claude's calls on December 25, 2026, and Shawn can change any of them.
+
+1. **Sr. Manager** writes policies. A policy gives one kind of request the same answer every time, however wrong it is.
+2. **Director** orders projects. The first three share every filed item as three, two and one parts of six. A finished one improves the office for good, and a late one goes in a drawer.
+3. **Sr. Director** hires a planner, who sorts projects by one of three rules.
+4. **VP** picks one of three buyers. Their prices drift, and a buyer who is sold to for long pays less.
+5. **SVP** buys six technologies. The last one, "A way to go there", needs the other five and leads to CTO.
+
 ## The ending, rough version
 
 Claude's calls on December 25, 2026, and Shawn can change any of them. The words are in `src/data/ending.ts`.
@@ -65,7 +75,7 @@ Claude's calls on December 25, 2026, and Shawn can change any of them. The words
 5. **Arrival.** Real footage from Operation Cue, a 1955 US government film of a town built for a bomb test. Two of the questions are ones the player has answered before.
 6. **Last choice.** Keep filing, send the signals back, or stop listening. None is scored. The credits list every real recording.
 
-It is not connected to the game until the ranks before CTO exist. Normal builds leave its code out. The footage and the source are public, as with the rest of the repo.
+It opens when a player turns on the last technology as SVP. The ending is a separate download, so the office's own code says nothing about it. Afterward the player returns to the same office in its new colors. The footage and the source are public, as with the rest of the repo.
 
 ## Still open
 

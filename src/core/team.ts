@@ -35,7 +35,12 @@ export type Request =
   | { kind: "problem"; from: string; other: string; text: number }
   | { kind: "rating"; from: string; own: number; others: number };
 
-export type SavedTeam = { people: Person[]; requests: Request[]; next: number };
+// From Sr. Manager up, a policy gives one kind of request the same answer
+// every time. `null` means nobody has written it.
+export type Policies = Record<Request["kind"], number | null>;
+const POLICY_DELAY = 5; // seconds before a policy speaks
+
+export type SavedTeam = { people: Person[]; requests: Request[]; next: number; policies?: Policies };
 
 const fill = (text: string, words: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (_, word: string) => String(words[word]));
@@ -49,6 +54,8 @@ export function help(person: Person, kind: Kind): number {
 export class Team {
   people: Person[] = [];
   requests: Request[] = [];
+  policies: Policies = { time: null, problem: null, rating: null };
+  private waited = 0;
   private next = FIRST_REQUEST;
 
   constructor(private random: () => number = Math.random, saved?: SavedTeam) {
@@ -56,6 +63,7 @@ export class Team {
       this.people = structuredClone(saved.people);
       this.requests = structuredClone(saved.requests);
       this.next = saved.next;
+      if (saved.policies) this.policies = { ...saved.policies };
     } else {
       for (let i = 0; i < TEAM_START; i++) this.join();
     }
@@ -109,8 +117,18 @@ export class Team {
     for (const person of this.people) person.away = Math.max(0, person.away - seconds);
   }
 
-  tick(seconds: number, nodes: Node[]) {
+  // Answers the first request that has a policy. Returns what happened.
+  private follow(seconds: number): string | undefined {
+    const request = this.requests.find((r) => this.policies[r.kind] !== null);
+    this.waited = request ? this.waited + seconds : 0;
+    if (!request || this.waited < POLICY_DELAY) return undefined;
+    this.waited = 0;
+    return this.answer(request, this.policies[request.kind]!);
+  }
+
+  tick(seconds: number, nodes: Node[]): string | undefined {
     this.rest(seconds);
+    const said = this.follow(seconds);
     for (const person of this.people) {
       if (person.away > 0) continue;
       const node = nodes.find((n) => n.id === person.at);
@@ -123,9 +141,15 @@ export class Team {
       }
     }
     this.next -= seconds;
-    if (this.next > 0) return;
+    if (this.next > 0) return said;
     this.next = REQUEST_EVERY * (0.7 + 0.6 * this.random());
     if (this.requests.length < MAX_REQUESTS) this.ask();
+    return said;
+  }
+
+  // Used when a project has done everyone good.
+  cheerAll(change: number) {
+    for (const person of this.people) this.cheer(person, change);
   }
 
   private cheer(person: Person, change: number) {
@@ -214,7 +238,7 @@ export class Team {
   }
 
   save(): SavedTeam {
-    return structuredClone({ people: this.people, requests: this.requests, next: this.next });
+    return structuredClone({ people: this.people, requests: this.requests, next: this.next, policies: this.policies });
   }
 }
 
@@ -222,6 +246,8 @@ const isAmount = (n: unknown) => typeof n === "number" && Number.isFinite(n) && 
 
 export function isTeam(data: any): data is SavedTeam {
   if (!isAmount(data?.next) || !Array.isArray(data.people) || !Array.isArray(data.requests)) return false;
+  const { policies } = data;
+  if (policies && !["time", "problem", "rating"].every((k) => policies[k] === null || [0, 1, 2].includes(policies[k]))) return false;
   const names = new Set(data.people.map((p: any) => p?.name));
   return (
     data.people.length >= TEAM_START && data.people.length <= TEAM_LIMIT &&

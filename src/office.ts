@@ -2,24 +2,33 @@ import "@fontsource-variable/museomoderno";
 import "@fontsource/kodchasan/500.css";
 import "@fontsource/kodchasan/700.css";
 import "./style.css";
-import { MANAGER, RANKS, rankProgress } from "./core/career";
+import { CTO, DIRECTOR, MANAGER, RANKS, rankProgress, SVP, VP } from "./core/career";
 import { Game } from "./core/game";
 import { Review } from "./core/review";
 import { load, save } from "./core/save";
 import { SCRIPTS, type Kind } from "./core/scripts";
+import { TECHS } from "./data/projects";
 import { broadcasts } from "./data/broadcasts";
 import { mountBoard } from "./ui/board";
 import { drawField } from "./ui/field";
 import { numberGlyphs, wordGlyph } from "./ui/glyph";
 import { lobePath } from "./ui/shape";
 import { setSky } from "./ui/mood";
+import { mountMarket } from "./ui/market";
 import { mountPeople } from "./ui/people";
+import { mountProjects } from "./ui/projects";
+import { mountResearch } from "./ui/research";
 import { mountReview } from "./ui/review";
 import { amount, duration } from "./ui/text";
 
 const AWAY_AFTER = 5; // seconds without a frame before time counts as away
 const REPORT_AFTER = 300; // seconds away before we show a report
 const SAVE_EVERY = 10;
+
+// Each view, and the rank that opens it.
+const VIEWS: [name: string, rank: number][] = [
+  ["Review", 0], ["People", MANAGER], ["Projects", DIRECTOR], ["Market", VP], ["Research", SVP], ["Scripts", 1],
+];
 
 document.querySelector("#app")!.innerHTML = `
   <canvas id="field" aria-hidden="true"></canvas>
@@ -30,11 +39,14 @@ document.querySelector("#app")!.innerHTML = `
   <main>
     <section id="review" aria-label="Review"></section>
     <section id="people" aria-label="People"></section>
+    <section id="projects" aria-label="Projects"></section>
+    <section id="market" aria-label="Market"></section>
+    <section id="research" aria-label="Research"></section>
     <section id="scripts" aria-label="Scripts"></section>
   </main>
   <nav aria-label="Views">
-    ${["Review", "People", "Scripts"].map((name) =>
-      `<button type="button" data-view="${name.toLowerCase()}">${wordGlyph(name)}<span>${name}</span><b data-badge hidden></b></button>`).join("")}
+    ${VIEWS.map(([name]) =>
+      `<button type="button" data-view="${name.toLowerCase()}" hidden>${wordGlyph(name)}<span>${name}</span><b data-badge hidden></b></button>`).join("")}
   </nav>
   <p id="message" role="status"></p>
   <dialog>
@@ -56,6 +68,7 @@ const store = () => localStorage;
 const saved = load(store);
 const game = new Game(saved);
 let canSave = true;
+if (game.ended !== undefined) document.body.classList.add("unveiled");
 
 function say(text: string) {
   message.textContent = text;
@@ -134,10 +147,23 @@ const people = mountPeople(find("#people"), game, (person) => {
   });
 }, say, persist);
 
+const change = () => persist();
+const projects = mountProjects(find("#projects"), game, say, change);
+const market = mountMarket(find("#market"), game, say, change);
+const research = mountResearch(find("#research"), game, say, change);
+game.onNews = say;
+
 game.onPromotion = (rank) => {
+  if (rank === CTO) {
+    // Starting again from the save opens the ending. See main.ts.
+    persist();
+    location.reload();
+    return;
+  }
   const { title, note, unlocks } = RANKS[rank];
   announce({ title, text: note, promotion: true, scripts: unlocks });
-  if (rank === MANAGER) showView("people");
+  const opened = VIEWS.find(([name, at]) => at === rank && name !== "Scripts");
+  if (opened) showView(opened[0].toLowerCase());
   persist();
 };
 
@@ -145,13 +171,17 @@ let drawn = "";
 function drawHeader() {
   const rank = RANKS[game.rank].title;
   const centre = review.centre();
-  const progress = Math.floor(rankProgress(game.merit) * 72) / 72;
+  // The last promotion comes from new technology and not from merit.
+  const climbed = game.rank === SVP ? game.techs.length / TECHS.length : rankProgress(game.merit);
+  const progress = Math.floor(climbed * 72) / 72;
   const waiting = game.team?.requests.length ?? 0;
   const key = [waiting, rank, amount(game.credits), progress, innerWidth, innerHeight, Math.round(centre.x), Math.round(centre.y), document.body.dataset.view].join();
   if (key === drawn) return;
   drawn = key;
   document.body.classList.toggle("scripted", game.rank >= 1);
-  document.body.classList.toggle("managed", !!game.team);
+  for (const [name, at] of VIEWS) find<HTMLElement>(`nav [data-view=${name.toLowerCase()}]`).hidden = game.rank < at;
+  find<HTMLElement>("nav").hidden = game.rank < 1;
+  document.body.classList.toggle("managed", game.rank >= MANAGER);
   setSky(game.rank);
   const badge = find<HTMLElement>("[data-view=people] [data-badge]");
   badge.hidden = waiting === 0;
@@ -177,7 +207,7 @@ function reportAway(seconds: number) {
 
 showView("review");
 if (saved?.seen) reportAway((Date.now() - saved.seen) / 1000);
-say(RANKS[game.rank].note);
+say(game.ended === undefined ? RANKS[game.rank].note : "Your desk is as you left it.");
 if (game.team && !saved?.team) {
   announce({ title: "Your people", text: RANKS[MANAGER].note });
   showView("people");
@@ -198,6 +228,9 @@ function frame() {
   review.draw();
   board.draw();
   people.draw();
+  projects.draw();
+  market.draw();
+  research.draw();
   drawHeader();
   requestAnimationFrame(frame);
 }

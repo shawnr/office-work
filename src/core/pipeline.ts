@@ -27,10 +27,13 @@ export type Node = {
 
 export type SavedNode = Pick<Node, "id" | "kind" | "level" | "x" | "y" | "outs">;
 export type LinkResult = "linked" | "loop" | "no-input" | "same";
+// What the rest of the office does to every Script and item.
+export type Tuning = { pay: number; speed: number; clarity: number };
 export type Output = { credits: number; filed: number };
 
 export class Pipeline {
   nodes: Node[] = [];
+  tuning: Tuning = { pay: 1, speed: 1, clarity: 0 };
   private nextId = 1;
   private nextAsset = 0;
   private spare = 0;
@@ -117,7 +120,7 @@ export class Pipeline {
   private newItem(): Item {
     return {
       asset: this.nextAsset++,
-      clarity: INTAKE_CLARITY, accuracy: 0, size: 1, value: 1, folded: false, enlarged: false,
+      clarity: Math.min(0.9, INTAKE_CLARITY + this.tuning.clarity), accuracy: 0, size: 1, value: 1, folded: false, enlarged: false,
     };
   }
 
@@ -138,7 +141,7 @@ export class Pipeline {
         node.left = 0;
         if (wasWorking) script.apply?.(node.busy);
         if (node.kind === "file") {
-          result.credits += payFor(node.busy);
+          result.credits += payFor(node.busy) * this.tuning.pay;
           result.filed += 1;
         } else if (!this.send(node, node.busy)) {
           continue;
@@ -148,7 +151,7 @@ export class Pipeline {
       const next = node.kind === "intake" ? this.newItem() : node.queue.shift();
       if (next) {
         node.busy = next;
-        node.total = node.left = (script.seconds * next.size) / (speed(node.level) * node.boost);
+        node.total = node.left = (script.seconds * next.size) / (speed(node.level) * node.boost * this.tuning.speed);
       }
     }
   }
@@ -175,6 +178,7 @@ export class Pipeline {
   // Long-run output per second, found by running a copy.
   rate(): Output {
     const copy = new Pipeline(this.save());
+    copy.tuning = this.tuning;
     copy.nodes.forEach((node, i) => (node.boost = this.nodes[i].boost));
     copy.advance(120);
     const { credits, filed } = copy.advance(240);
