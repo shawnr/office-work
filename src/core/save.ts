@@ -1,0 +1,62 @@
+import type { Saved } from "./game";
+import type { SavedNode } from "./pipeline";
+import { KINDS, MAX_LEVEL, SCRIPTS } from "./scripts";
+
+const KEY = "office-work.save.v2";
+const KEY_V1 = "office-work.save.v1";
+
+// A function, because browsers that block storage throw on reading `localStorage`.
+type Store = () => Pick<Storage, "getItem" | "setItem">;
+
+const isAmount = (n: unknown): n is number => typeof n === "number" && Number.isFinite(n) && n >= 0;
+const isPlace = (n: unknown) => isAmount(n) && n <= 1;
+
+function areNodes(nodes: unknown): nodes is SavedNode[] {
+  if (!Array.isArray(nodes)) return false;
+  const ids = new Set(nodes.map((n) => n?.id));
+  return (
+    ids.size === nodes.length &&
+    nodes.every(
+      (n) =>
+        Number.isSafeInteger(n?.id) &&
+        KINDS.includes(n.kind) &&
+        Number.isInteger(n.level) && n.level >= 1 && n.level <= MAX_LEVEL &&
+        isPlace(n.x) && isPlace(n.y) &&
+        Array.isArray(n.outs) &&
+        n.outs.length === SCRIPTS[n.kind as SavedNode["kind"]].outputs &&
+        n.outs.every((out: unknown) => out === null || ids.has(out as number)),
+    )
+  );
+}
+
+// Returns undefined when there is no save, or it can't be read.
+export function load(store: Store): Saved | undefined {
+  try {
+    const data = JSON.parse(store().getItem(KEY) ?? "null");
+    if (data) {
+      const { credits, merit, filed, errors, nodes, seen } = data;
+      if ([credits, merit, filed, errors, seen].every(isAmount) && areNodes(nodes)) {
+        return { credits, merit, filed, errors, nodes, seen };
+      }
+      return undefined;
+    }
+    const old = JSON.parse(store().getItem(KEY_V1) ?? "null");
+    if (isAmount(old?.reviews) && isAmount(old?.errors)) {
+      const { reviews, errors } = old;
+      return { credits: reviews, merit: reviews, filed: reviews, errors, nodes: [], seen: 0 };
+    }
+  } catch {
+    // Storage is blocked or the save is damaged. Start fresh.
+  }
+  return undefined;
+}
+
+// Returns false when the browser refuses to store the save.
+export function save(store: Store, saved: Saved): boolean {
+  try {
+    store().setItem(KEY, JSON.stringify(saved));
+    return true;
+  } catch {
+    return false;
+  }
+}
