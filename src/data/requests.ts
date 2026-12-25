@@ -14,6 +14,14 @@ export const TIME_OFF = [
   "I am due to be quiet for {days} days. I forgot to tell you.",
   "I would like {days} days. I will be nearby, but please do not greet me.",
   "My old teacher is being divided. I was promised a part. {days} days.",
+  "I said \"You too\" to someone who had not said anything. I will be gone {days} days.",
+  "I waved back at a person who was waving at somebody else. I need {days} days.",
+  "I am growing a new one. It is private. {days} days.",
+  "My chair and I are taking some time apart. {days} days.",
+  "I have been holding my breath for this meeting to end. I would like {days} days to put it back.",
+  "I have to go and stand in a field. The field asked for {days} days.",
+  "Someone sang at me. I am all right. {days} days.",
+  "You and I were alone in the lift and you said \"Well.\" I have not recovered. {days} days.",
 ];
 
 // Mood runs from 0 to 1. `days` sends the person away. `skill` adds a level.
@@ -98,6 +106,78 @@ export const PROBLEMS: Problem[] = [
       { text: "Send home", result: "{name} left, still explaining.", days: 6, mood: 0.5 },
       { text: "Show a calendar", result: "{name} found a mistake in the calendar.", mood: -0.1, skill: 1 },
       { text: "Agree", result: "{name} was relieved that someone else had noticed.", mood: 0.2 },
+    ],
+  },
+  {
+    text: "{name} and {other} said goodbye, and then walked the same way.",
+    choices: [
+      { text: "Separate them", result: "{other} waits by the wall now until {name} is home.", mood: 0.2, other: -0.15 },
+      { text: "Have them say it again", result: "They have said goodbye six times. They are still in the corridor.", mood: -0.15, other: -0.15 },
+      { text: "Walk between them", result: "The three of you walked in silence. It was the best part of the day.", mood: 0.2, other: 0.2 },
+    ],
+  },
+  {
+    text: "{name} called you \"Mother\" in front of everyone.",
+    choices: [
+      { text: "Say nothing", result: "Nobody has said anything. It is all anybody is thinking about.", mood: -0.2 },
+      { text: "Answer to it", result: "{name} did not finish lunch. {name} was asked to finish lunch.", mood: 0.25 },
+      { text: "Call {name} \"Mother\"", result: "You are even. {other} has asked to be left out of it.", mood: 0.1, other: -0.1 },
+    ],
+  },
+  {
+    text: "{name} hugged {other}. It has not ended.",
+    choices: [
+      { text: "Count to three", result: "On three, {name} held on tighter.", mood: 0.2, other: -0.2 },
+      { text: "Join in", result: "It ended at once.", mood: -0.1, other: 0.2 },
+      { text: "Send both for training", result: "They left together. They had to use the wide door.", days: 6, skill: 1, other: 0.1 },
+    ],
+  },
+  {
+    text: "{name} has written \"best\" at the end of every message, and will not say best what.",
+    choices: [
+      { text: "Ask, best what?", result: "\"Just best,\" says {name}, and backs out of the room.", mood: -0.15 },
+      { text: "Write \"best\" back", result: "{name} has framed it.", mood: 0.25 },
+      { text: "Send for training", result: "{name} now writes \"warm\". It is worse.", days: 6, skill: 1 },
+    ],
+  },
+  {
+    text: "{name} has been laughing at your jokes. You have not told any.",
+    choices: [
+      { text: "Tell one", result: "{name} did not laugh. {name} looked very worried for you.", mood: -0.1 },
+      { text: "Thank {name}", result: "{name} has started laughing before you come in.", mood: 0.25 },
+      { text: "Ask which one", result: "\"The one with your face,\" says {name}.", mood: 0.1 },
+    ],
+  },
+  {
+    text: "{name} replied to everyone. It was about {other}'s feet.",
+    choices: [
+      { text: "Reply to everyone", result: "Everyone has now replied to everyone. {other} is wearing a box.", mood: -0.1, other: -0.25 },
+      { text: "Praise the feet", result: "{other} has taken the box off. People came to look.", mood: 0.1, other: 0.25 },
+      { text: "Turn off the replies", result: "It is quiet. You can hear {name} typing anyway.", mood: -0.2, other: 0.1 },
+    ],
+  },
+  {
+    text: "{name} is standing too close to {other}. We measured. It is not a distance.",
+    choices: [
+      { text: "Draw a line", result: "{name} stands on the line, and leans.", mood: -0.1, other: 0.15 },
+      { text: "Move {other}", result: "{other} moved. So did {name}.", mood: 0.1, other: -0.2 },
+      { text: "Give {name} a post", result: "{name} stands close to the post now. The post has not complained.", mood: 0.2, other: 0.2 },
+    ],
+  },
+  {
+    text: "{name} brought a small one to work. It has a badge and a desk.",
+    choices: [
+      { text: "Give it something to do", result: "It has filed more than {other}. {other} knows.", mood: 0.25, other: -0.2 },
+      { text: "Ask whose it is", result: "{name} thought it was yours.", mood: -0.1 },
+      { text: "Send them both home", result: "It shook your hand on the way out. It has a good grip.", days: 6, mood: 0.3 },
+    ],
+  },
+  {
+    text: "{name} asked {other} when it is due. {other} is not expecting anything.",
+    choices: [
+      { text: "Pick a date", result: "Everyone is relieved to have a date. {other} is getting ready.", mood: 0.2, other: 0.1 },
+      { text: "Leave the room", result: "You left the room. It was a cupboard. You can hear them both waiting.", mood: -0.1, other: -0.1 },
+      { text: "Have {name} apologize", result: "{name} apologized to the wrong part of {other}.", mood: -0.2, other: -0.1 },
     ],
   },
 ];

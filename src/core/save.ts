@@ -1,6 +1,7 @@
 import type { Saved } from "./game";
 import type { SavedNode } from "./pipeline";
 import { TECHS } from "../data/projects";
+import { TALKS } from "../data/talk";
 import { KINDS, MAX_LEVEL, SCRIPTS } from "./scripts";
 import { isMarket } from "./market";
 import { isProjects } from "./projects";
@@ -47,6 +48,9 @@ export function load(store: Store): Saved | undefined {
         if (isProjects(data.projects)) saved.projects = data.projects;
         if (isMarket(data.market)) saved.market = data.market;
         if (Array.isArray(data.techs)) saved.techs = data.techs.filter((id: unknown) => TECHS.some((t) => t.id === id));
+        if (Array.isArray(data.talks) && data.talks.length <= TALKS.length && data.talks.every((t: unknown) => [0, 1, 2].includes(t as number))) {
+          saved.talks = data.talks;
+        }
         if ([0, 1, 2].includes(data.ended)) saved.ended = data.ended;
         if (data.roomy === true) saved.roomy = true;
         return saved;

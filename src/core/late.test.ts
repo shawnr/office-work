@@ -2,6 +2,7 @@
 
 import { expect, it, vi } from "vitest";
 import { PROJECTS, TECHS } from "../data/projects";
+import { TALKS } from "../data/talk";
 import { CTO, DIRECTOR, RANKS, SR_DIRECTOR, SR_MANAGER, SVP, VP } from "./career";
 import { Game, type Saved } from "./game";
 import { Market } from "./market";
@@ -111,6 +112,7 @@ it("saves and loads all of it", () => {
   game.hirePlanner();
   game.research(TECHS[0]);
   game.market!.buyer = 2;
+  game.talks = [0, 2];
   for (let i = 0; i < 100; i++) game.tick(1);
   const loaded = again(game);
   expect(loaded.save(0)).toEqual(game.save(0));
@@ -129,4 +131,32 @@ it("starts later work again when that part of a save is damaged", () => {
   expect(game.techs).toEqual([]);
   expect(game.ended).toBeUndefined();
   expect(game.credits).toBe(1e7);
+});
+
+it("sends visitors one at a time, who wait and remember", () => {
+  const game = at(2);
+  expect(game.visitor).toBeUndefined();
+  const met: string[] = [];
+  const said: string[] = [];
+  for (let i = 0; i < 3000; i++) {
+    game.tick(1);
+    if (i % 300 || !game.visitor) continue;
+    const { talk, waited } = game.visitor;
+    expect(waited).toBeGreaterThan(0);
+    met.push(talk.id);
+    said.push(game.line(talk));
+    game.reply(1);
+  }
+  expect(met).toEqual(TALKS.filter((t) => t.rank <= game.rank).slice(0, met.length).map((t) => t.id));
+  const again = TALKS.findIndex((t) => t.id === "again");
+  const { says } = TALKS[again];
+  expect(said[again]).toBe(typeof says === "string" ? says : says.lines[1]);
+});
+
+it("only recalls talks that came before", () => {
+  TALKS.forEach(({ says, replies, rank }, i) => {
+    expect(replies.length).toBe(3);
+    if (i > 0) expect(rank).toBeGreaterThanOrEqual(TALKS[i - 1].rank);
+    if (typeof says !== "string") expect(TALKS.slice(0, i).some((t) => t.id === says.recall)).toBe(true);
+  });
 });

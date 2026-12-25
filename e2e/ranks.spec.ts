@@ -52,3 +52,18 @@ test("the office is still there after the ending", async ({ page }) => {
   for (const view of ["Review", "People", "Projects", "Market", "Research", "Scripts"]) await openView(page, view);
   await expect(page.locator("body")).toHaveClass(/unveiled/);
 });
+
+test("a colleague waits by the desk until you talk to them", async ({ page }) => {
+  await page.clock.install();
+  await startAt(page, 1);
+  await closeDialogs(page);
+  for (let i = 0; i < 30; i++) await page.clock.fastForward(4000);
+  await page.clock.runFor(2000);
+  await page.getByRole("button", { name: /Dorrit is/ }).click();
+  const talk = page.getByRole("dialog");
+  await talk.getByRole("button", { name: "Say nothing" }).click();
+  await expect(talk).toContainText("Dorrit says nothing too");
+  await talk.getByRole("button", { name: "Back to work" }).click();
+  await page.clock.runFor(1000);
+  await expect(page.locator("#visitor")).toBeHidden();
+});

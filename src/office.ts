@@ -19,11 +19,13 @@ import { mountPeople } from "./ui/people";
 import { mountProjects } from "./ui/projects";
 import { mountResearch } from "./ui/research";
 import { mountReview } from "./ui/review";
+import { mountVisitor } from "./ui/visitor";
 import { amount, duration } from "./ui/text";
 
 const AWAY_AFTER = 5; // seconds without a frame before time counts as away
 const REPORT_AFTER = 300; // seconds away before we show a report
 const SAVE_EVERY = 10;
+const READING = 6000; // milliseconds to leave a message up before a visitor speaks
 
 // Each view, and the rank that opens it.
 const VIEWS: [name: string, rank: number][] = [
@@ -48,7 +50,7 @@ document.querySelector("#app")!.innerHTML = `
     ${VIEWS.map(([name]) =>
       `<button type="button" data-view="${name.toLowerCase()}" hidden>${wordGlyph(name)}<span>${name}</span><b data-badge hidden></b></button>`).join("")}
   </nav>
-  <p id="message" role="status"></p>
+  <div class="foot"><p id="message" role="status"></p><button type="button" id="visitor" hidden></button></div>
   <dialog>
     <svg class="rings" viewBox="-200 -200 400 400" aria-hidden="true">${Array.from({ length: 9 }, (_, i) =>
       `<path pathLength="1" style="--i:${i}" d="${lobePath(66 + i * 15, 0.09, -Math.PI / 2 + i * 0.05)}"/>`).join("")}</svg>
@@ -61,17 +63,19 @@ document.querySelector("#app")!.innerHTML = `
 
 const find = <T extends Element>(selector: string) => document.querySelector<T>(selector)!;
 const field = find<HTMLCanvasElement>("#field");
-const dialog = find<HTMLDialogElement>("dialog");
+const dialog = find<HTMLDialogElement>("dialog"); // news. A visitor brings their own
 const message = find<HTMLElement>("#message");
 
 const store = () => localStorage;
 const saved = load(store);
 const game = new Game(saved);
 let canSave = true;
+let spoken = 0; // when the message last changed
 if (game.ended !== undefined) document.body.classList.add("unveiled");
 
 function say(text: string) {
   message.textContent = text;
+  spoken = Date.now();
 }
 
 function persist() {
@@ -152,6 +156,7 @@ const projects = mountProjects(find("#projects"), game, say, change);
 const market = mountMarket(find("#market"), game, say, change);
 const research = mountResearch(find("#research"), game, say, change);
 game.onNews = say;
+const visitor = mountVisitor(find("#visitor"), game, change);
 
 game.onPromotion = (rank) => {
   if (rank === CTO) {
@@ -231,6 +236,8 @@ function frame() {
   projects.draw();
   market.draw();
   research.draw();
+  // A visitor waits for the message to be read.
+  visitor.draw(Date.now() - spoken > READING && !dialog.open);
   drawHeader();
   requestAnimationFrame(frame);
 }

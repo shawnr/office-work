@@ -214,6 +214,16 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 
 nav { display: none; justify-content: center; gap: 10px; padding: 8px; }
 nav button[aria-pressed="true"] { background: var(--ink); color: var(--shell); }
+.foot { display: grid; justify-items: center; align-items: center; }
+.foot > * { grid-area: 1 / 1; }
+.foot:has(#visitor:not([hidden])) #message { visibility: hidden; }
+#visitor { min-height: 40px; padding: 4px 20px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; background: var(--signal); color: var(--shell); animation: visit 1.4s ease-out; }
+#visitor .glyph { font-size: 24px; }
+@keyframes visit { from { transform: translateX(60px); opacity: 0; } }
+dialog.talk { padding: 30px 24px; }
+dialog.talk .answers { display: grid; gap: 14px; margin-top: 20px; }
+dialog.talk .answers button { width: 100%; min-width: 0; transform: none; }
+dialog.talk p { font-size: 20px; line-height: 1.35; margin: 14px 0 0; }
 #message { margin: 0; padding: 6px 28px 18px; min-height: 48px; text-align: center; }
 
 dialog { border: 2px solid var(--ink); background: var(--shell); color: var(--ink); max-width: min(420px, calc(100vw - 32px)); padding: 36px; text-align: center; border-radius: 120px 60px 120px 60px / 90px 120px 70px 120px; }
