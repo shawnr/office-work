@@ -64,9 +64,10 @@ export async function openView(page: Page, name: string) {
   if (await button.isVisible()) await button.click();
 }
 
-export async function tuneWithKeys(page: Page) {
+// A press turns the ring 5 degrees. `presses` allows for more than one turn.
+export async function tuneWithKeys(page: Page, presses = 90) {
   await ring(page).focus();
-  for (let i = 0; i < 90 && !(await isClear(page)); i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < presses && !(await isClear(page)); i++) await page.keyboard.press("ArrowRight");
   expect(await isClear(page)).toBe(true);
 }
 
