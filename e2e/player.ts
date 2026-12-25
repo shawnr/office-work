@@ -3,12 +3,8 @@
 
 import { test as base, expect, type Locator, type Page } from "@playwright/test";
 import { RANKS } from "../src/core/career";
-<<<<<<< HEAD
 import { Game, type Saved } from "../src/core/game";
-=======
-import { Game } from "../src/core/game";
 import { tidy } from "../src/core/layout";
->>>>>>> origin/main
 import { save } from "../src/core/save";
 import { broadcasts } from "../src/data/broadcasts";
 
