@@ -184,6 +184,9 @@ kbd { font: inherit; font-weight: 500; color: var(--soft); margin-right: 8px; }
 [data-view="people"] #review, [data-view="projects"] #review, [data-view="market"] #review, [data-view="research"] #review { display: none; }
 .lead { margin: 0; text-align: center; max-width: 46ch; text-wrap: balance; }
 
+.lead.found { display: grid; gap: 2px; padding: 10px 20px; font-size: 18px; line-height: 1.3; border-block: 2px solid var(--signal); border-radius: 40px / 14px; }
+.lead.found small { font-size: 13.5px; color: var(--soft); }
+.prices canvas { cursor: pointer; }
 .policies, .policy, .buyers { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; width: 100%; }
 .policies button, .buyers button { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; align-content: center; padding: 6px 8px; line-height: 1.2; }
 .policies small, .buyers small { font-size: 13px; color: var(--soft); }
@@ -279,8 +282,8 @@ dialog ul:empty { display: none; }
 
 /* A promotion takes the whole screen, and the rings grow out from the new mark. */
 dialog.promotion { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; border-radius: 0; padding: 24px; overflow: hidden auto; background: radial-gradient(90% 70% at 50% 36%, #f6f1ff, var(--shell) 40%, var(--corner)); }
-dialog.promotion[open] { display: grid; align-content: center; justify-items: center; }
-dialog.promotion .rings { display: block; width: min(100vw, 62dvh); grid-area: 1 / 1; fill: none; stroke: var(--signal); stroke-width: 1.6; overflow: visible; }
+dialog.promotion[open] { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; justify-items: center; }
+dialog.promotion .rings { display: block; width: min(100%, 62dvh); grid-area: 1 / 1; fill: none; stroke: var(--signal); stroke-width: 1.6; overflow: visible; }
 dialog.promotion .rings path { stroke-dasharray: 1; stroke-opacity: calc(0.9 - var(--i) * 0.085); animation: grow 1.5s calc(var(--i) * 0.11s) both cubic-bezier(0.3, 0, 0.2, 1); }
 dialog.promotion [data-dialog-glyph] { grid-area: 1 / 1; align-self: center; font-size: min(26vw, 15dvh); animation: arrive 0.9s both; }
 dialog.promotion h2 { font-size: clamp(40px, 11vw, 64px); margin-top: 0; }

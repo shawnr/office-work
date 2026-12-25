@@ -21,6 +21,7 @@ export type SavedProjects = {
   next: number;
   rule: number | null; // index into RULES once there is a planner
   planner: boolean;
+  found?: number; // the brief finished last
 };
 export type ProjectNews = { kind: "done" | "late"; project: Project };
 
@@ -28,6 +29,7 @@ export class Projects {
   list: Project[] = [];
   finished: PerkKind[] = [];
   planner = false;
+  found?: number;
   rule: number | null = null;
   private next = NEW_EVERY;
 
@@ -76,6 +78,7 @@ export class Projects {
       project.due -= seconds;
       if (project.done >= project.size) {
         this.finished.push(PROJECTS[project.brief].perk);
+        this.found = project.brief;
         news.push({ kind: "done", project });
       } else if (project.due <= 0) news.push({ kind: "late", project });
       else return true;
@@ -95,8 +98,8 @@ export class Projects {
   }
 
   save(): SavedProjects {
-    const { list, finished, next, rule, planner } = this;
-    return structuredClone({ list, finished, next, rule, planner });
+    const { list, finished, next, rule, planner, found } = this;
+    return structuredClone({ list, finished, next, rule, planner, found });
   }
 }
 
@@ -104,7 +107,7 @@ const isAmount = (n: unknown) => typeof n === "number" && Number.isFinite(n);
 export function isProjects(data: any): data is SavedProjects {
   return (
     Array.isArray(data?.list) && data.list.length <= PROJECT_LIMIT && Array.isArray(data.finished) &&
-    isAmount(data.next) && typeof data.planner === "boolean" && (data.rule === null || data.rule in RULES) &&
+    isAmount(data.next) && typeof data.planner === "boolean" && (data.found === undefined || data.found in PROJECTS) && (data.rule === null || data.rule in RULES) &&
     data.finished.every((p: unknown) => PROJECTS.some((brief) => brief.perk === p)) &&
     data.list.every((p: any) => p?.brief in PROJECTS && [p.size, p.done, p.due].every(isAmount))
   );

@@ -111,6 +111,18 @@ test("a handshake lasts as long as it is held, by keyboard", async ({ page }) =>
 
 test("saying nothing in the lift is allowed", async ({ page }) => {
   const talk = await meet(page, 2, "lift");
-  await page.clock.runFor(17_000);
+  // Skipping ahead is much quicker than drawing every frame.
+  for (let i = 0; i < 6; i++) await page.clock.fastForward(3000);
+  await page.clock.runFor(100);
   await expect(talk).toContainText("This was nice");
+});
+
+test("a promotion fits the screen", async ({ page }) => {
+  await startAt(page, DIRECTOR, { merit: RANKS[DIRECTOR].merit - 0.1 });
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(RANKS[DIRECTOR].title);
+  const { left, right, width } = await dialog.locator("p").evaluate((p) => ({ ...p.getBoundingClientRect().toJSON(), width: innerWidth }));
+  expect(left).toBeGreaterThanOrEqual(0);
+  expect(right).toBeLessThanOrEqual(width);
+  expect(Math.abs((left + right) / 2 - width / 2)).toBeLessThan(2);
 });
