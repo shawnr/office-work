@@ -25,4 +25,4 @@ As CTO, the player learns the company has been receiving radio signals from 20th
 
 ## Platform
 
-Playdate: d-pad, A and B buttons, crank. The screen is 400 x 240, 1-bit.
+Web. The design doc specifies Playdate. Shawn changed this on December 24, 2026.
